@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>npu-simulator PR 检视日报 · 2026-11-29</title>
+<style>:root{
+  color-scheme: dark;
+  --bg:#0a0f1c; --panel:#111c33; --panel-2:#0d1628; --text:#e6edf7; --muted:#93a4c3;
+  --border:rgba(120,150,200,.18); --border-strong:rgba(120,150,200,.34);
+  --accent:#5b8cff; --green:#34d399; --amber:#fbbf24; --red:#f87171; --gray:#94a3b8;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --bg:#f4f7fc; --panel:#ffffff; --panel-2:#f7fafd; --text:#0f1b33; --muted:#5b6b86;
+    --border:rgba(30,50,90,.12); --border-strong:rgba(30,50,90,.22);
+    --shadow:0 12px 34px rgba(30,50,90,.08);
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--text);line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(34,211,238,.12), transparent 55%),
+    var(--bg);
+}
+.container{max-width:1140px;margin:0 auto;padding:32px 20px 72px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.hero{padding:8px 0 20px}
+.hero .eyebrow{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{margin:6px 0 8px;font-size:30px;line-height:1.25;letter-spacing:-.01em}
+.hero .meta{color:var(--muted);font-size:14px}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hero .links a{font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat .k{color:var(--muted);font-size:12px;letter-spacing:.05em}
+.stat .v{font-size:28px;font-weight:750;margin-top:4px}
+.section{margin-top:28px}
+.section h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.section h2 .count{color:var(--muted);font-size:13px;font-weight:500}
+.notice{border:1px solid var(--border-strong);background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.notice.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.notice.blue{border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.08)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--panel-2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(91,140,255,.05)}
+td .title{font-weight:600}
+td .sub{color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid transparent;white-space:nowrap}
+.b-green{background:rgba(52,211,153,.14);color:var(--green);border-color:rgba(52,211,153,.32)}
+.b-red{background:rgba(248,113,113,.14);color:var(--red);border-color:rgba(248,113,113,.32)}
+.b-amber{background:rgba(251,191,36,.14);color:var(--amber);border-color:rgba(251,191,36,.32)}
+.b-blue{background:rgba(91,140,255,.16);color:var(--accent);border-color:rgba(91,140,255,.34)}
+.b-gray{background:rgba(148,163,184,.14);color:var(--gray);border-color:rgba(148,163,184,.3)}
+.pr{border:1px solid var(--border);border-radius:16px;background:var(--panel);margin:14px 0;overflow:hidden;box-shadow:var(--shadow)}
+.pr>summary{cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}
+.pr>summary::-webkit-details-marker{display:none}
+.pr>summary .num{font-weight:750;color:var(--muted)}
+.pr>summary .ttl{font-weight:650}
+.pr>summary .spacer{flex:1}
+.pr-body{padding:4px 18px 20px;border-top:1px solid var(--border)}
+.pr-body .grid{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13px;margin:12px 0}
+.finding{border-left:3px solid var(--border-strong);padding:10px 14px;margin:12px 0;background:var(--panel-2);border-radius:0 10px 10px 0}
+.finding.high{border-left-color:var(--red)}
+.finding.medium{border-left-color:var(--amber)}
+.finding.low{border-left-color:var(--accent)}
+.finding.info{border-left-color:var(--gray)}
+.f-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.f-head code{background:rgba(148,163,184,.14);padding:1px 7px;border-radius:6px;font-size:12.5px}
+.f-head .origin{color:var(--muted);font-size:12px}
+.f-msg{margin-top:6px;font-weight:550}
+.f-sug{margin-top:4px;color:var(--muted);font-size:13px}
+.snippet{background:rgba(0,0,0,.16);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:8px 0 0;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+details.block{margin:12px 0}
+details.block>summary{cursor:pointer;color:var(--accent);font-size:13px;padding:4px 0}
+pre.comment{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;max-height:440px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.err{border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--border-strong);border-radius:16px}
+.run-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.run-card .date{font-size:18px;font-weight:750;min-width:130px}
+.run-card .nums{color:var(--muted);font-size:13px}
+.run-card .spacer{flex:1}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:640px){
+  .hero h1{font-size:23px}
+  .stat .v{font-size:23px}
+}</style>
+</head>
+<body>
+<div class="container">
+<header class="hero"><div class="eyebrow">Automated Pull Request Review</div><h1>npu-simulator PR 检视日报 · 2026-11-29</h1><div class="meta">生成时间：2026-11-29 09:56:50 +0800 · 目标仓库：<a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></div><div class="links"><a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">GitCode PR 列表 ↗</a><a href="https://github.com/Komari-Koshigaya/gitcode-npusim-review" target="_blank" rel="noopener">GitHub 仓库 ↗</a><a href="./index.html">历史报告</a></div></header><div class="stats"><div class="stat"><div class="k">开启中的 PR</div><div class="v">9</div></div><div class="stat"><div class="k">本次检视</div><div class="v">7</div></div><div class="stat"><div class="k">已提交意见</div><div class="v">4</div></div><div class="stat"><div class="k">跳过（无新提交）</div><div class="v">2</div></div><div class="stat"><div class="k">仅报告·未提交</div><div class="v">3</div></div><div class="stat"><div class="k">行内意见</div><div class="v">11</div></div><div class="stat"><div class="k">失败</div><div class="v">0</div></div><div class="stat"><div class="k">发现总数</div><div class="v">15</div></div></div><section class="section"><h2>开启中的 PR 一览 <span class="count">共 9 个</span></h2><div class="table-wrap"><table><thead><tr><th>PR</th><th>标题 / 分支</th><th>作者</th><th>状态</th><th>风险</th><th>发现</th></tr></thead><tbody><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/89" target="_blank" rel="noopener">#89</a></td><td><span class="title">CANN开发者共建计划-修复 DatabaseHandler 空批次写入异常、连接未关闭与 extend_db/get_kernel_attr 报错</span><div class="sub">fix/patch-issue84-slot002 -&gt; master</div></td><td>zhixingcheng0703</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>5</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/88" target="_blank" rel="noopener">#88</a></td><td><span class="title">fix(prof-demo): validate database metadata and instruction bounds</span><div class="sub">fix/prof-demo-db-validation-80-83 -&gt; master</div></td><td>2301_80657784</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>3</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/87" target="_blank" rel="noopener">#87</a></td><td><span class="title">docs(security): fix 700 permission string in security_statement.md</span><div class="sub">docs/fix-security-700-perm -&gt; master</div></td><td>qunzhongjia</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/86" target="_blank" rel="noopener">#86</a></td><td><span class="title">docs(user_guide): add missing trailing pipe in Vector table row</span><div class="sub">docs/fix-user-guide-table-pipe -&gt; master</div></td><td>qunzhongjia</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/84" target="_blank" rel="noopener">#84</a></td><td><span class="title">fix(prof): sort basic block jump and relation sets for deterministic DB output</span><div class="sub">fix/basic-block-deterministic-order -&gt; master</div></td><td>GitCode_xixi</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>3</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/82" target="_blank" rel="noopener">#82</a></td><td><span class="title">fix(report): resolve default output beside a database file</span><div class="sub">fix/single-db-report-output -&gt; master</div></td><td>lilong555</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/73" target="_blank" rel="noopener">#73</a></td><td><span class="title">fix(ci): update REPOSITORY_NAME to npu-simulator and remove stale bandit path</span><div class="sub">fix/ci-repo-name-and-bandit-path -&gt; master</div></td><td>qunzhongjia</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>1</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/60" target="_blank" rel="noopener">#60</a></td><td><span class="title">fix(report): collapse the fixpipe twin rows by identity, not by adjacency</span><div class="sub">fix/memory-heatmap-twin-pairing -&gt; master</div></td><td>gcw_EkTYFH3T</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>3</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/59" target="_blank" rel="noopener">#59</a></td><td><span class="title">fix(record): recognize versioned Python executables</span><div class="sub">fix-versioned-python-launch -&gt; master</div></td><td>liangjinxuan-2026</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr></tbody></table></div></section><section class="section"><h2>已检视 PR 明细</h2><details class="pr"><summary><span class="num">#89</span><span class="ttl">CANN开发者共建计划-修复 DatabaseHandler 空批次写入异常、连接未关闭与 extend_db/get_kernel_attr 报错</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>8942baeddb</code></span><span>变更：+32 / −20</span><span>引擎：规则 + AI</span><span>发现：5 条</span><span>行内意见：3 / 候选 3</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（2）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/database.py:162</code><span class="origin">AI · llm-review</span></div><div class="f-msg">extend_db 对源库每张表直接执行 table[&#x27;sql&#x27;]（CREATE TABLE），若目标库已存在同名表会抛出 &#x27;table already exists&#x27; 异常，导致整个 extend 中断；原实现同样存在该问题，但本次改动声称修复 extend_db 报错却未覆盖此场景。</div><div class="f-sug">建议：执行建表前先判断目标库是否已存在该表（可复用 table_exists），已存在则跳过建表仅做数据插入，或使用 CREATE TABLE IF NOT EXISTS 改写语句。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/database.py:52</code><span class="origin">AI · llm-review</span></div><div class="f-msg">reconnect 在关闭旧连接前未调用 commit，若存在未提交事务，close() 会回滚，可能造成数据丢失；而 backup/extend_db 都先 commit 再操作，行为不一致。</div><div class="f-sug">建议：在 close 前先判断并提交未完成事务（如 try: self.commit() except: pass），或明确文档说明 reconnect 会丢弃未提交数据。</div></div><h3 style="font-size:15px;margin:18px 0 6px">较低（2）</h3><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/prof/src/backend/database.py:156</code><span class="origin">AI · llm-review</span></div><div class="f-msg">过滤条件仅取 type=&#x27;table&#x27;，源库中的索引、触发器、视图不会被迁移，extend 后目标库可能缺少索引导致查询性能下降或语义不一致。</div><div class="f-sug">建议：在迁移表之后，补充迁移 type IN (&#x27;index&#x27;,&#x27;trigger&#x27;,&#x27;view&#x27;) 且 sql 非空的对象，或至少在文档/注释中说明仅迁移表结构。</div></div><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/prof/src/backend/database.py:163</code><span class="origin">AI · llm-review</span></div><div class="f-msg">表名直接拼接到 f-string SQL 中（SELECT * FROM {name} 与 INSERT INTO {name}），虽来源为 sqlite_master 相对可信，但若源库表名含特殊字符仍可能出错。</div><div class="f-sug">建议：对表名和列名使用双引号转义（如 f&#x27;SELECT * FROM &quot;{name}&quot;&#x27;），提升健壮性。</div></div><h3 style="font-size:15px;margin:18px 0 6px">提示（1）</h3><div class="finding info"><div class="f-head"><span class="badge b-gray">提示</span><code>（全局）</code><span class="origin">规则 · missing-tests</span></div><div class="f-msg">本 PR 修改了代码，但未包含测试变更。</div><div class="f-sug">建议：建议补充或更新覆盖改动的测试用例。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=8942baeddbbff1aaf6df689c98479f304507dcbe --&gt;
+&gt; PR #89 · 提交 `8942baed` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+32 / −20，1 个文件
+
+**发现统计**：严重 0 · 中等 2 · 较低 2 · 提示 1（共 5 条）
+
+**行内意见**：已在 3 处代码行留下行内评论。
+
+规则检视共发现 1 个问题（严重 0、中等 0、较低 0、提示 1）。
+
+**AI 总结**：本次修复覆盖了空批次写入、旧连接关闭、临时连接释放和查询判空等真实缺陷，整体方向正确。但 extend_db 的健壮性仍不足：表已存在时直接执行源库 CREATE TABLE 会抛异常，且未处理索引/视图等对象；另外 reconnect 关闭旧连接前未提交，可能丢失未提交事务。建议补充后再合入。
+
+### 中等（2）
+- `npusim/prof/src/backend/database.py:162` — extend_db 对源库每张表直接执行 table[&#x27;sql&#x27;]（CREATE TABLE），若目标库已存在同名表会抛出 &#x27;table already exists&#x27; 异常，导致整个 extend 中断；原实现同样存在该问题，但本次改动声称修复 extend_db 报错却未覆盖此场景。  _[AI · llm-review]_
+  - 建议：执行建表前先判断目标库是否已存在该表（可复用 table_exists），已存在则跳过建表仅做数据插入，或使用 CREATE TABLE IF NOT EXISTS 改写语句。
+- `npusim/prof/src/backend/database.py:52` — reconnect 在关闭旧连接前未调用 commit，若存在未提交事务，close() 会回滚，可能造成数据丢失；而 backup/extend_db 都先 commit 再操作，行为不一致。  _[AI · llm-review]_
+  - 建议：在 close 前先判断并提交未完成事务（如 try: self.commit() except: pass），或明确文档说明 reconnect 会丢弃未提交数据。
+
+### 较低（2）
+- `npusim/prof/src/backend/database.py:156` — 过滤条件仅取 type=&#x27;table&#x27;，源库中的索引、触发器、视图不会被迁移，extend 后目标库可能缺少索引导致查询性能下降或语义不一致。  _[AI · llm-review]_
+  - 建议：在迁移表之后，补充迁移 type IN (&#x27;index&#x27;,&#x27;trigger&#x27;,&#x27;view&#x27;) 且 sql 非空的对象，或至少在文档/注释中说明仅迁移表结构。
+- `npusim/prof/src/backend/database.py:163` — 表名直接拼接到 f-string SQL 中（SELECT * FROM {name} 与 INSERT INTO {name}），虽来源为 sqlite_master 相对可信，但若源库表名含特殊字符仍可能出错。  _[AI · llm-review]_
+  - 建议：对表名和列名使用双引号转义（如 f&#x27;SELECT * FROM &quot;{name}&quot;&#x27;），提升健壮性。
+
+### 提示（1）
+- （全局） — 本 PR 修改了代码，但未包含测试变更。  _[规则 · missing-tests]_
+  - 建议：建议补充或更新覆盖改动的测试用例。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/89" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#88</span><span class="ttl">fix(prof-demo): validate database metadata and instruction bounds</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>11e237f9f5</code></span><span>变更：+68 / −4</span><span>引擎：规则 + AI</span><span>发现：3 条</span><span>行内意见：3 / 候选 3</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（2）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof_demo/database.py:74</code><span class="origin">AI · llm-review</span></div><div class="f-msg">新增了 `ExecInstrCoreId &lt; 0` 但未显式检查 `ExecInstrCoreId IS NULL`。SQL 三值逻辑下 NULL &lt; 0 为 UNKNOWN，该行不会被 WHERE 命中，NULL 核心编号仍会通过校验，与 PR 描述“显式 NULL 检查避免三值逻辑让非法记录通过”的目标不一致。</div><div class="f-sug">建议：在 WHERE 中补充 `OR ExecInstrCoreId IS NULL`，与 CoreTypeId/TickStart/TickEnd 的 NULL 检查保持一致。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof_demo/database.py:52</code><span class="origin">AI · llm-review</span></div><div class="f-msg">小数校验仅判断 `isinstance(raw_version, float)`。SQLite 是动态类型，若 contract_version 以 TEXT 形式存为 &#x27;6.9&#x27;，`isinstance` 为 False，随后 `int(&#x27;6.9&#x27;)` 会抛 ValueError（尚可），但若存为 &#x27;6.0&#x27; 或 &#x27;7&#x27; 则被接受；更关键的是 exec_time_ticks 若以 TEXT &#x27;99.9&#x27; 存储，`int(&#x27;99.9&#x27;)` 直接抛 ValueError 而非给出明确错误信息，且 &#x27;99.0&#x27; 会被静默接受。校验对非 float 类型的小数表示不完整。</div><div class="f-sug">建议：先统一转换为数值再判断：例如对 raw 值尝试 `float(raw)`，若 `not float(raw).is_integer()` 则拒绝；或显式处理 str 类型并检查是否含小数点/可无损转 int，确保所有小数表示都被拒绝且错误信息一致。</div></div><h3 style="font-size:15px;margin:18px 0 6px">较低（1）</h3><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>tests/test_core/test_prof_demo.py:427</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`test_negative_core_id_is_rejected` 与 `test_instruction_time_cannot_exceed_kernel_duration` 修改 DB 后未在测试结束恢复原值，依赖各测试使用独立 DB 或后续测试不读取该字段。若测试间共享 fixture 或执行顺序变化，可能产生相互影响。</div><div class="f-sug">建议：确认 self.db 是否为每个测试独立创建；若共享，建议在 finally 中恢复被修改的字段，或在 setUp 中重建 DB，保证测试隔离。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=11e237f9f513c8ebdefa1955e47b556bfcf3ecac --&gt;
+&gt; PR #88 · 提交 `11e237f9` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+68 / −4，2 个文件
+
+**发现统计**：严重 0 · 中等 2 · 较低 1 · 提示 0（共 3 条）
+
+**行内意见**：已在 3 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动针对 prof_demo 的 SQLite 元数据与指令字段校验做了补强，整体方向正确，测试覆盖了新增边界。但存在两处实质问题：一是 NULL 检查依赖 `IS NULL` 但 `CoreTypeId NOT IN (1,2,3)` 在 NULL 时本就为 UNKNOWN，新增的显式 NULL 检查是必要的，但 `ExecInstrCoreId &lt; 0` 对 NULL 同样为 UNKNOWN，未显式检查 `ExecInstrCoreId IS NULL`，与 PR 声称的“显式 NULL 检查”不一致；二是 `contract_version`/`exec_time_ticks` 的小数校验只处理 `float` 类型，SQLite 中若以字符串形式存入小数（如 &#x27;6.9&#x27;）仍会被 `int()` 截断，校验不完整。
+
+### 中等（2）
+- `npusim/prof_demo/database.py:74` — 新增了 `ExecInstrCoreId &lt; 0` 但未显式检查 `ExecInstrCoreId IS NULL`。SQL 三值逻辑下 NULL &lt; 0 为 UNKNOWN，该行不会被 WHERE 命中，NULL 核心编号仍会通过校验，与 PR 描述“显式 NULL 检查避免三值逻辑让非法记录通过”的目标不一致。  _[AI · llm-review]_
+  - 建议：在 WHERE 中补充 `OR ExecInstrCoreId IS NULL`，与 CoreTypeId/TickStart/TickEnd 的 NULL 检查保持一致。
+- `npusim/prof_demo/database.py:52` — 小数校验仅判断 `isinstance(raw_version, float)`。SQLite 是动态类型，若 contract_version 以 TEXT 形式存为 &#x27;6.9&#x27;，`isinstance` 为 False，随后 `int(&#x27;6.9&#x27;)` 会抛 ValueError（尚可），但若存为 &#x27;6.0&#x27; 或 &#x27;7&#x27; 则被接受；更关键的是 exec_time_ticks 若以 TEXT &#x27;99.9&#x27; 存储，`int(&#x27;99.9&#x27;)` 直接抛 ValueError 而非给出明确错误信息，且 &#x27;99.0&#x27; 会被静默接受。校验对非 float 类型的小数表示不完整。  _[AI · llm-review]_
+  - 建议：先统一转换为数值再判断：例如对 raw 值尝试 `float(raw)`，若 `not float(raw).is_integer()` 则拒绝；或显式处理 str 类型并检查是否含小数点/可无损转 int，确保所有小数表示都被拒绝且错误信息一致。
+
+### 较低（1）
+- `tests/test_core/test_prof_demo.py:427` — `test_negative_core_id_is_rejected` 与 `test_instruction_time_cannot_exceed_kernel_duration` 修改 DB 后未在测试结束恢复原值，依赖各测试使用独立 DB 或后续测试不读取该字段。若测试间共享 fixture 或执行顺序变化，可能产生相互影响。  _[AI · llm-review]_
+  - 建议：确认 self.db 是否为每个测试独立创建；若共享，建议在 finally 中恢复被修改的字段，或在 setUp 中重建 DB，保证测试隔离。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/88" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#87</span><span class="ttl">docs(security): fix 700 permission string in security_statement.md</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>fc690e3b16</code></span><span>变更：+1 / −1</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=fc690e3b1682292e8ff500b50a85e7edac3a11d3 --&gt;
+&gt; PR #87 · 提交 `fc690e3b` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+1 / −1，1 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动仅修正文档中 700 权限的符号表示，将错误的 8 位 `rwx-----` 改为正确的 9 位 `rwx------`，与 700 的八进制语义一致，改动准确且无副作用，未发现实质问题。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/87" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#86</span><span class="ttl">docs(user_guide): add missing trailing pipe in Vector table row</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>feaa4f0326</code></span><span>变更：+1 / −1</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=feaa4f03264a6791991af93db0960824d6be7b78 --&gt;
+&gt; PR #86 · 提交 `feaa4f03` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+1 / −1，1 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动仅补齐 Markdown 表格 Vector 行缺失的尾部竖线，修复正确，无功能或安全风险。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/86" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#84</span><span class="ttl">fix(prof): sort basic block jump and relation sets for deterministic DB output</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>de6c6ccd61</code></span><span>变更：+214 / −3</span><span>引擎：规则 + AI</span><span>发现：3 条</span><span>行内意见：3 / 候选 3</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（1）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/basic_block_analyzer.py:30</code><span class="origin">AI · llm-review</span></div><div class="f-msg">sorted_jump_edges 的 docstring 声称 &quot;sort unknown sources before known addresses&quot;，但排序键 (edge[0] is not None, ...) 中 False(0) 排在 True(1) 之前，确实把 None 放前面，语义与注释一致；然而当 edge[0] 为 None 时使用 0 作为次级键，若存在真实地址 0 的边，None 与 0 的排序会依赖元组第二项 edge[1]，导致 None 与地址 0 的相对顺序不稳定/不直观。此外该函数被导出为模块级公共函数，但未在 __all__ 或文档中说明，属于隐式 API。</div><div class="f-sug">建议：建议在排序键中显式区分 None 与 0，例如 key=lambda e: (0, 0, e[1]) if e[0] is None else (1, e[0], e[1])，避免 None 与真实地址 0 混淆；同时确认该函数是否需要作为公共 API 暴露，若仅内部使用可加下划线前缀。</div></div><h3 style="font-size:15px;margin:18px 0 6px">较低（2）</h3><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>tests/test_core/test_basic_block_analyzer.py:85</code><span class="origin">AI · llm-review</span></div><div class="f-msg">test_process_db_rows_invariant_across_pythonhashseed 通过拼接字符串脚本、子进程执行并 patch database_handler.execute/executemany 的方式验证确定性。该测试强耦合 BasicBlockAnalyzer 内部对 database_handler 的调用方式（execute/executemany/get_start_pc/get_hidumper_path），一旦实现重构（如改用连接对象或批量接口）测试会误报失败；同时子进程脚本中 patch 的 side_effect=conn.execute 在子进程内新建连接，与父进程 seed 数据无直接关联，可读性较差。</div><div class="f-sug">建议：可考虑将确定性验证下沉为对 sorted_jump_edges 与 sorted(set(...)) 的纯函数级测试（已部分覆盖），跨进程测试仅保留一个最小用例；或在子进程脚本中直接调用公开的排序辅助函数并断言输出，减少对 database_handler 内部接口的依赖。</div></div><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>tests/test_core/test_basic_block_analyzer.py:120</code><span class="origin">AI · llm-review</span></div><div class="f-msg">子进程测试设置 PYTHONPATH=str(REPO_ROOT)，但未继承/清理可能影响导入的其他环境变量（如 PYTHONHOME、已安装的 npusim 包），在 CI 或本地已安装 npusim 的环境中可能导入到非仓库版本，导致测试结果与预期不符。</div><div class="f-sug">建议：建议在 env 中显式移除 PYTHONHOME，或在脚本开头打印 npusim.__file__ 并断言其位于 REPO_ROOT 下，确保测试针对当前工作区代码。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=de6c6ccd61fb09d2119c90fe8fe9c029cd3317df --&gt;
+&gt; PR #84 · 提交 `de6c6ccd` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+214 / −3，2 个文件
+
+**发现统计**：严重 0 · 中等 1 · 较低 2 · 提示 0（共 3 条）
+
+**行内意见**：已在 3 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：改动目标明确：用稳定排序替代 list(set(...))，消除 PYTHONHASHSEED 导致的输出漂移，并补充了较完整的回归测试。核心实现正确，但排序键对 None 源的处理与 docstring 描述存在偏差，且测试中通过子进程 + patch 的方式对内部实现耦合较深，存在可维护性风险。建议修正排序键语义或更新注释，并考虑简化跨进程测试。
+
+### 中等（1）
+- `npusim/prof/src/backend/analyzers/basic_block_analyzer.py:30` — sorted_jump_edges 的 docstring 声称 &quot;sort unknown sources before known addresses&quot;，但排序键 (edge[0] is not None, ...) 中 False(0) 排在 True(1) 之前，确实把 None 放前面，语义与注释一致；然而当 edge[0] 为 None 时使用 0 作为次级键，若存在真实地址 0 的边，None 与 0 的排序会依赖元组第二项 edge[1]，导致 None 与地址 0 的相对顺序不稳定/不直观。此外该函数被导出为模块级公共函数，但未在 __all__ 或文档中说明，属于隐式 API。  _[AI · llm-review]_
+  - 建议：建议在排序键中显式区分 None 与 0，例如 key=lambda e: (0, 0, e[1]) if e[0] is None else (1, e[0], e[1])，避免 None 与真实地址 0 混淆；同时确认该函数是否需要作为公共 API 暴露，若仅内部使用可加下划线前缀。
+
+### 较低（2）
+- `tests/test_core/test_basic_block_analyzer.py:85` — test_process_db_rows_invariant_across_pythonhashseed 通过拼接字符串脚本、子进程执行并 patch database_handler.execute/executemany 的方式验证确定性。该测试强耦合 BasicBlockAnalyzer 内部对 database_handler 的调用方式（execute/executemany/get_start_pc/get_hidumper_path），一旦实现重构（如改用连接对象或批量接口）测试会误报失败；同时子进程脚本中 patch 的 side_effect=conn.execute 在子进程内新建连接，与父进程 seed 数据无直接关联，可读性较差。  _[AI · llm-review]_
+  - 建议：可考虑将确定性验证下沉为对 sorted_jump_edges 与 sorted(set(...)) 的纯函数级测试（已部分覆盖），跨进程测试仅保留一个最小用例；或在子进程脚本中直接调用公开的排序辅助函数并断言输出，减少对 database_handler 内部接口的依赖。
+- `tests/test_core/test_basic_block_analyzer.py:120` — 子进程测试设置 PYTHONPATH=str(REPO_ROOT)，但未继承/清理可能影响导入的其他环境变量（如 PYTHONHOME、已安装的 npusim 包），在 CI 或本地已安装 npusim 的环境中可能导入到非仓库版本，导致测试结果与预期不符。  _[AI · llm-review]_
+  - 建议：建议在 env 中显式移除 PYTHONHOME，或在脚本开头打印 npusim.__file__ 并断言其位于 REPO_ROOT 下，确保测试针对当前工作区代码。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/84" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#73</span><span class="ttl">fix(ci): update REPOSITORY_NAME to npu-simulator and remove stale bandit path</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>edac0ff3a4</code></span><span>变更：+3 / −3</span><span>引擎：规则 + AI</span><span>发现：1 条</span></div><h3 style="font-size:15px;margin:18px 0 6px">提示（1）</h3><div class="finding info"><div class="f-head"><span class="badge b-gray">提示</span><code>（全局）</code><span class="origin">规则 · missing-tests</span></div><div class="f-msg">本 PR 修改了代码，但未包含测试变更。</div><div class="f-sug">建议：建议补充或更新覆盖改动的测试用例。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=edac0ff3a4db657db96cb4ccada1e75b3cdb8f0d --&gt;
+&gt; PR #73 · 提交 `edac0ff3` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+3 / −3，3 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 1（共 1 条）
+
+规则检视共发现 1 个问题（严重 0、中等 0、较低 0、提示 1）。
+
+**AI 总结**：本次改动将 CI 脚本中复制残留的仓库名 ops-math 修正为 npu-simulator，并移除了 bandit 扫描参数中不存在的根目录路径 prof_demo/，改动范围小且与 PR 描述一致，未发现实质性问题。
+
+### 提示（1）
+- （全局） — 本 PR 修改了代码，但未包含测试变更。  _[规则 · missing-tests]_
+  - 建议：建议补充或更新覆盖改动的测试用例。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/73" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#60</span><span class="ttl">fix(report): collapse the fixpipe twin rows by identity, not by adjacency</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>d17cc7687c</code></span><span>变更：+21 / −9</span><span>引擎：规则 + AI</span><span>发现：3 条</span><span>行内意见：2 / 候选 2</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（2）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/david/memory_heatmap_analyzer.py:289</code><span class="origin">AI · llm-review</span></div><div class="f-msg">配对命中时直接 `continue` 丢弃孪生行，只保留先出现的那一行；而该行的 core_id 只对应一个 UB owner，`_owners` 返回多个 owner 时 `yield` 出的 key 仍使用这一个 core_id，导致这次写入只被放入一个 UB 视图，另一个 UB 视图拿不到该访问。这与文档“placed in both UB views”以及折叠后应同时计入两个 UB 视图的语义不符，会造成其中一个 UB 视图漏计。</div><div class="f-sug">建议：折叠后应显式把该访问放入所有 owner 的视图（例如对每个 owner 分别 yield，或为每个 owner 生成对应 core_id 的 key），而不是仅保留首行的 core_id 继续走原有 yield 逻辑；同时补充覆盖两个 UB 视图都收到该访问的测试。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/david/memory_heatmap_analyzer.py:290</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`pending` 字典只增不减：未配对的条目会一直保留到迭代结束，既造成内存随访问数增长，也可能在后续出现同 twin_key 但实际来自不同写入（例如 instr_id 为 NULL 被排除后、或 tick/addr 恰好相同的独立写入）时被误配成孪生而错误折叠。</div><div class="f-sug">建议：为 pending 增加生命周期管理，例如在切换到不同指令/不同 tick 分组时清理过期条目，或仅在确认存在孪生候选的窗口内保留；并明确 NULL instr_id 行不参与配对后，避免其 key 与有效行冲突。</div></div><h3 style="font-size:15px;margin:18px 0 6px">提示（1）</h3><div class="finding info"><div class="f-head"><span class="badge b-gray">提示</span><code>（全局）</code><span class="origin">规则 · missing-tests</span></div><div class="f-msg">本 PR 修改了代码，但未包含测试变更。</div><div class="f-sug">建议：建议补充或更新覆盖改动的测试用例。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=d17cc7687c6063427e0f35aeafbbb4b4ee5d3d29 --&gt;
+&gt; PR #60 · 提交 `d17cc768` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+21 / −9，2 个文件
+
+**发现统计**：严重 0 · 中等 2 · 较低 0 · 提示 1（共 3 条）
+
+**行内意见**：已在 2 处代码行留下行内评论。
+
+规则检视共发现 1 个问题（严重 0、中等 0、较低 0、提示 1）。
+
+**AI 总结**：该 PR 修复了 fixpipe 孪生行因 CoreId 不同而不相邻、导致 UB 写热度被重复计数的缺陷，思路正确：用字典按孪生标识配对，并把 JOIN 解析出的完整指令 ID 纳入标识。但当前实现存在两个实质问题：一是配对成功后只丢弃孪生行、保留首行，而首行的 core_id 只属于其中一个 UB owner，导致该次写入只被放入一个 UB 视图，与文档所述“placed in both UB views”不符；二是 pending 字典在整次迭代中只增不减，未配对的条目会一直累积，且可能把后续来自不同指令但标识相同的行误配。建议修正配对后的放置逻辑并清理 pending 生命周期。
+
+### 中等（2）
+- `npusim/prof/src/backend/analyzers/david/memory_heatmap_analyzer.py:289` — 配对命中时直接 `continue` 丢弃孪生行，只保留先出现的那一行；而该行的 core_id 只对应一个 UB owner，`_owners` 返回多个 owner 时 `yield` 出的 key 仍使用这一个 core_id，导致这次写入只被放入一个 UB 视图，另一个 UB 视图拿不到该访问。这与文档“placed in both UB views”以及折叠后应同时计入两个 UB 视图的语义不符，会造成其中一个 UB 视图漏计。  _[AI · llm-review]_
+  - 建议：折叠后应显式把该访问放入所有 owner 的视图（例如对每个 owner 分别 yield，或为每个 owner 生成对应 core_id 的 key），而不是仅保留首行的 core_id 继续走原有 yield 逻辑；同时补充覆盖两个 UB 视图都收到该访问的测试。
+- `npusim/prof/src/backend/analyzers/david/memory_heatmap_analyzer.py:290` — `pending` 字典只增不减：未配对的条目会一直保留到迭代结束，既造成内存随访问数增长，也可能在后续出现同 twin_key 但实际来自不同写入（例如 instr_id 为 NULL 被排除后、或 tick/addr 恰好相同的独立写入）时被误配成孪生而错误折叠。  _[AI · llm-review]_
+  - 建议：为 pending 增加生命周期管理，例如在切换到不同指令/不同 tick 分组时清理过期条目，或仅在确认存在孪生候选的窗口内保留；并明确 NULL instr_id 行不参与配对后，避免其 key 与有效行冲突。
+
+### 提示（1）
+- （全局） — 本 PR 修改了代码，但未包含测试变更。  _[规则 · missing-tests]_
+  - 建议：建议补充或更新覆盖改动的测试用例。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/60" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details></section><footer><span>由 GitHub Actions 自动生成 · <a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></span><span>同一提交不会重复评论</span></footer>
+</div>
+</body>
+</html>
