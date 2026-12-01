@@ -1,6 +1,28 @@
 {
   "repos": {
     "cann/npu-simulator": {
+      "100": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 3,
+        "head_sha": "69211fe040732aa6352edcdb18272f4990342f41",
+        "inline_posted": 3,
+        "reviewed_at": "2026-12-01T17:49:46+08:00",
+        "severity": "medium"
+      },
+      "101": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 4,
+        "head_sha": "c59268c240f1302add605dd0780a6e70902eeae0",
+        "inline_posted": 3,
+        "reviewed_at": "2026-12-01T17:49:46+08:00",
+        "severity": "medium"
+      },
       "59": {
         "engines": [
           "rules",
@@ -139,6 +161,39 @@
         "head_sha": "cf10333e52cde7c0230a6ed5cd207f865fa1b5af",
         "inline_posted": 2,
         "reviewed_at": "2026-11-30T10:36:05+08:00",
+        "severity": "medium"
+      },
+      "94": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 2,
+        "head_sha": "6cbd020d34de21c8caea4dfd4d3a470a2cb8aa91",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-01T17:49:46+08:00",
+        "severity": "low"
+      },
+      "98": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 2,
+        "head_sha": "b1044d6a66d167269979df2b691ca8b4ef814b15",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-01T17:49:46+08:00",
+        "severity": "low"
+      },
+      "99": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 2,
+        "head_sha": "8700097be6e1bd4035ffc7c4a9f1e114230c3313",
+        "inline_posted": 2,
+        "reviewed_at": "2026-12-01T17:49:46+08:00",
         "severity": "medium"
       }
     }
