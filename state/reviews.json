@@ -116,10 +116,10 @@
           "rules",
           "llm"
         ],
-        "findings_count": 2,
-        "head_sha": "d4b815db329a28fdd952595d7587f91649f7fece",
-        "inline_posted": 2,
-        "reviewed_at": "2026-12-05T10:51:18+08:00",
+        "findings_count": 4,
+        "head_sha": "8c8f9d522d31386a8739f89a7dab3729aae4096a",
+        "inline_posted": 3,
+        "reviewed_at": "2026-12-06T10:13:55+08:00",
         "severity": "medium"
       },
       "116": {
@@ -149,11 +149,22 @@
           "rules",
           "llm"
         ],
-        "findings_count": 1,
-        "head_sha": "9c53afc25a249ca9eaf1b4f349f44df1fcc37914",
-        "inline_posted": 1,
-        "reviewed_at": "2026-12-05T10:51:18+08:00",
-        "severity": "low"
+        "findings_count": 3,
+        "head_sha": "6ef44cd916b26550ee2f6081a52f3f67d3bd1473",
+        "inline_posted": 3,
+        "reviewed_at": "2026-12-06T10:13:55+08:00",
+        "severity": "medium"
+      },
+      "122": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 3,
+        "head_sha": "84d317dc1a0a68009b8ff74f376e9ddbdecc40a9",
+        "inline_posted": 3,
+        "reviewed_at": "2026-12-06T10:13:55+08:00",
+        "severity": "medium"
       },
       "59": {
         "engines": [
