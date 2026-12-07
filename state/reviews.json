@@ -127,11 +127,11 @@
           "rules",
           "llm"
         ],
-        "findings_count": 2,
-        "head_sha": "78309b1bb324b4a1e64149ce2a5f9a0c69b4cf50",
-        "inline_posted": 2,
-        "reviewed_at": "2026-12-04T18:37:32+08:00",
-        "severity": "medium"
+        "findings_count": 1,
+        "head_sha": "9fb321968a025e494a7ebcf2a0761350fa609551",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-07T10:25:06+08:00",
+        "severity": "high"
       },
       "117": {
         "engines": [
@@ -155,15 +155,26 @@
         "reviewed_at": "2026-12-06T10:13:55+08:00",
         "severity": "medium"
       },
+      "120": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 1,
+        "head_sha": "57be73a8f8b4405d70fbb7fe3651d35883a2005d",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-07T10:25:06+08:00",
+        "severity": "medium"
+      },
       "122": {
         "engines": [
           "rules",
           "llm"
         ],
-        "findings_count": 3,
-        "head_sha": "84d317dc1a0a68009b8ff74f376e9ddbdecc40a9",
-        "inline_posted": 3,
-        "reviewed_at": "2026-12-06T10:13:55+08:00",
+        "findings_count": 2,
+        "head_sha": "9be65f9fd68597b3402367a669bf09e0597ac570",
+        "inline_posted": 2,
+        "reviewed_at": "2026-12-07T10:25:06+08:00",
         "severity": "medium"
       },
       "59": {

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>npu-simulator PR 检视日报 · 2026-12-07</title>
+<style>:root{
+  color-scheme: dark;
+  --bg:#0a0f1c; --panel:#111c33; --panel-2:#0d1628; --text:#e6edf7; --muted:#93a4c3;
+  --border:rgba(120,150,200,.18); --border-strong:rgba(120,150,200,.34);
+  --accent:#5b8cff; --green:#34d399; --amber:#fbbf24; --red:#f87171; --gray:#94a3b8;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --bg:#f4f7fc; --panel:#ffffff; --panel-2:#f7fafd; --text:#0f1b33; --muted:#5b6b86;
+    --border:rgba(30,50,90,.12); --border-strong:rgba(30,50,90,.22);
+    --shadow:0 12px 34px rgba(30,50,90,.08);
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--text);line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(34,211,238,.12), transparent 55%),
+    var(--bg);
+}
+.container{max-width:1140px;margin:0 auto;padding:32px 20px 72px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.hero{padding:8px 0 20px}
+.hero .eyebrow{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{margin:6px 0 8px;font-size:30px;line-height:1.25;letter-spacing:-.01em}
+.hero .meta{color:var(--muted);font-size:14px}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hero .links a{font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat .k{color:var(--muted);font-size:12px;letter-spacing:.05em}
+.stat .v{font-size:28px;font-weight:750;margin-top:4px}
+.section{margin-top:28px}
+.section h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.section h2 .count{color:var(--muted);font-size:13px;font-weight:500}
+.notice{border:1px solid var(--border-strong);background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.notice.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.notice.blue{border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.08)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--panel-2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(91,140,255,.05)}
+td .title{font-weight:600}
+td .sub{color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid transparent;white-space:nowrap}
+.b-green{background:rgba(52,211,153,.14);color:var(--green);border-color:rgba(52,211,153,.32)}
+.b-red{background:rgba(248,113,113,.14);color:var(--red);border-color:rgba(248,113,113,.32)}
+.b-amber{background:rgba(251,191,36,.14);color:var(--amber);border-color:rgba(251,191,36,.32)}
+.b-blue{background:rgba(91,140,255,.16);color:var(--accent);border-color:rgba(91,140,255,.34)}
+.b-gray{background:rgba(148,163,184,.14);color:var(--gray);border-color:rgba(148,163,184,.3)}
+.pr{border:1px solid var(--border);border-radius:16px;background:var(--panel);margin:14px 0;overflow:hidden;box-shadow:var(--shadow)}
+.pr>summary{cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}
+.pr>summary::-webkit-details-marker{display:none}
+.pr>summary .num{font-weight:750;color:var(--muted)}
+.pr>summary .ttl{font-weight:650}
+.pr>summary .spacer{flex:1}
+.pr-body{padding:4px 18px 20px;border-top:1px solid var(--border)}
+.pr-body .grid{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13px;margin:12px 0}
+.finding{border-left:3px solid var(--border-strong);padding:10px 14px;margin:12px 0;background:var(--panel-2);border-radius:0 10px 10px 0}
+.finding.high{border-left-color:var(--red)}
+.finding.medium{border-left-color:var(--amber)}
+.finding.low{border-left-color:var(--accent)}
+.finding.info{border-left-color:var(--gray)}
+.f-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.f-head code{background:rgba(148,163,184,.14);padding:1px 7px;border-radius:6px;font-size:12.5px}
+.f-head .origin{color:var(--muted);font-size:12px}
+.f-msg{margin-top:6px;font-weight:550}
+.f-sug{margin-top:4px;color:var(--muted);font-size:13px}
+.snippet{background:rgba(0,0,0,.16);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:8px 0 0;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+details.block{margin:12px 0}
+details.block>summary{cursor:pointer;color:var(--accent);font-size:13px;padding:4px 0}
+pre.comment{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;max-height:440px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.err{border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--border-strong);border-radius:16px}
+.run-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.run-card .date{font-size:18px;font-weight:750;min-width:130px}
+.run-card .nums{color:var(--muted);font-size:13px}
+.run-card .spacer{flex:1}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:640px){
+  .hero h1{font-size:23px}
+  .stat .v{font-size:23px}
+}</style>
+</head>
+<body>
+<div class="container">
+<header class="hero"><div class="eyebrow">Automated Pull Request Review</div><h1>npu-simulator PR 检视日报 · 2026-12-07</h1><div class="meta">生成时间：2026-12-07 10:25:06 +0800 · 目标仓库：<a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></div><div class="links"><a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">GitCode PR 列表 ↗</a><a href="https://github.com/Komari-Koshigaya/gitcode-npusim-review" target="_blank" rel="noopener">GitHub 仓库 ↗</a><a href="./index.html">历史报告</a></div></header><div class="stats"><div class="stat"><div class="k">开启中的 PR</div><div class="v">13</div></div><div class="stat"><div class="k">本次检视</div><div class="v">7</div></div><div class="stat"><div class="k">已提交意见</div><div class="v">3</div></div><div class="stat"><div class="k">跳过（无新提交）</div><div class="v">6</div></div><div class="stat"><div class="k">仅报告·未提交</div><div class="v">4</div></div><div class="stat"><div class="k">行内意见</div><div class="v">4</div></div><div class="stat"><div class="k">失败</div><div class="v">0</div></div><div class="stat"><div class="k">发现总数</div><div class="v">6</div></div></div><section class="section"><h2>开启中的 PR 一览 <span class="count">共 13 个</span></h2><div class="table-wrap"><table><thead><tr><th>PR</th><th>标题 / 分支</th><th>作者</th><th>状态</th><th>风险</th><th>发现</th></tr></thead><tbody><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/122" target="_blank" rel="noopener">#122</a></td><td><span class="title">fix(prof): 零时长与空数据下分析器不再除零崩溃</span><div class="sub">fix/prof-zero-guards -&gt; master</div></td><td>gcw_pyX6elFL</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>2</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/121" target="_blank" rel="noopener">#121</a></td><td><span class="title">fix(npu-simulator): 修正 README 无效 br 标签与贡献指南锚点（关联 #118）</span><div class="sub">fix/issue-118-readme-md -&gt; master</div></td><td>Orwyrow</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/120" target="_blank" rel="noopener">#120</a></td><td><span class="title">docs: clarify when record exports VF JSON</span><div class="sub">codex/docs-npusim-vf-json-default -&gt; master</div></td><td>gcw_5iv7qIRF</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>1</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/118" target="_blank" rel="noopener">#118</a></td><td><span class="title">【CANN开发者共建计划】fix(prof): isolate intra-block sync counters per core</span><div class="sub">fix/intra-block-sync-counters-per-core -&gt; master</div></td><td>Oscar_hua</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/117" target="_blank" rel="noopener">#117</a></td><td><span class="title">docs: verify the NPUSim wheel in its install target</span><div class="sub">docs/verify-wheel-target-install -&gt; master</div></td><td>chenge1</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/116" target="_blank" rel="noopener">#116</a></td><td><span class="title">fix(prof): guard zero total_exec_time in ArchDiagramAnalyzer throughput calculation</span><div class="sub">fix/arch-diagram-zero-exec-time-guard -&gt; master</div></td><td>m0_62325875</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-red">高</span></td><td>1</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/115" target="_blank" rel="noopener">#115</a></td><td><span class="title">fix: 修复合并 trace 丢弃后续核心时间显示单位</span><div class="sub">fix/merged-trace-keep-first-available-display-unit -&gt; master</div></td><td>gcw_Z57idahf</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/110" target="_blank" rel="noopener">#110</a></td><td><span class="title">fix: 拒绝无法表示为有限秒数的 record 超时参数</span><div class="sub">fix/reject-nonfinite-record-timeouts -&gt; master</div></td><td>gcw_Z57idahf</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/109" target="_blank" rel="noopener">#109</a></td><td><span class="title">fix: 修复 .npu-rep CSV 导出误过滤合法表和视图名</span><div class="sub">fix/preserve-sqlite-prefix-report-tables -&gt; master</div></td><td>gcw_Z57idahf</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>1</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/93" target="_blank" rel="noopener">#93</a></td><td><span class="title">CANN开发者共建计划-清理 data_race_detection.py 中 _apply_cross_core_vc_wait_flag 重复的 if/else 分支</span><div class="sub">fix/patch-issue88-slot023 -&gt; master</div></td><td>magicion_</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>1</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/92" target="_blank" rel="noopener">#92</a></td><td><span class="title">CANN开发者共建计划-修正 BandwidthAnalyzer 区间合并排序键并过滤空 ProcessedBytes</span><div class="sub">fix/patch-issue87-slot063 -&gt; master</div></td><td>duvector2014</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/89" target="_blank" rel="noopener">#89</a></td><td><span class="title">CANN开发者共建计划-修复 DatabaseHandler 空批次写入异常、连接未关闭与 extend_db/get_kernel_attr 报错</span><div class="sub">fix/patch-issue84-slot002 -&gt; master</div></td><td>zhixingcheng0703</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/60" target="_blank" rel="noopener">#60</a></td><td><span class="title">fix(report): collapse the fixpipe twin rows by identity, not by adjacency</span><div class="sub">fix/memory-heatmap-twin-pairing -&gt; master</div></td><td>gcw_EkTYFH3T</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr></tbody></table></div></section><section class="section"><h2>已检视 PR 明细</h2><details class="pr"><summary><span class="num">#122</span><span class="ttl">fix(prof): 零时长与空数据下分析器不再除零崩溃</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>9be65f9fd6</code></span><span>变更：+107 / −7</span><span>引擎：规则 + AI</span><span>发现：2 条</span><span>行内意见：2 / 候选 2</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（1）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/arch_diagram_analyzer.py:111</code><span class="origin">AI · llm-review</span></div><div class="f-msg">负 total_exec_time 仅记录 warning 后继续累加并参与后续计算，若 TickStart/TickEnd 乱序导致负值，total_exec_time 会持续为负，最终 per_instr_tput 被置 0，但 tput_sum 与 cnt 仍返回非零，调用方可能得到不一致的统计结果。</div><div class="f-sug">建议：在检测到负 total_exec_time 时，考虑将该区间贡献钳制为 0（如 total_exec_time += max(cur_time_rb - cur_time_lb, 0)），或在函数返回前统一将负值归零并保持 tput_sum/cnt 语义一致，避免仅告警后继续使用负分母。</div></div><h3 style="font-size:15px;margin:18px 0 6px">较低（1）</h3><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/prof/src/frontend/tracing/chrome_tracing_aicore_occupancy.py:66</code><span class="origin">AI · llm-review</span></div><div class="f-msg">空表时 start=end=0 使 total_duration_ticks=0，循环空转返回空 events；注释称与原先行为等价，但原代码在空表时会抛 ValueError，调用方若依赖异常做错误处理，行为变更可能未被覆盖。</div><div class="f-sug">建议：确认 get_occupancy_events 的调用方对空 events 返回有正确处理；如有必要在空表时显式提前 return [] 并补充注释说明语义变更，而非依赖 default=0 的隐式路径。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=9be65f9fd68597b3402367a669bf09e0597ac570 --&gt;
+&gt; PR #122 · 提交 `9be65f9f` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+107 / −7，5 个文件
+
+**发现统计**：严重 0 · 中等 1 · 较低 1 · 提示 0（共 2 条）
+
+**行内意见**：已在 2 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动针对 profiler 分析器在零时长/空结果集下的除零与空序列 min/max 问题，整体方向正确，守卫条件与正常路径分离清晰，并补充了针对性单测。发现两处需关注：arch_diagram_analyzer 中负 total_exec_time 仅告警但仍继续累加，可能掩盖 TickStart/TickEnd 乱序导致的数据错误；chrome_tracing 空表时 start=end=0 的语义在注释中描述为等价，但实际与原先抛错行为不同，需确认调用方对空 events 的兼容性。其余改动无明显问题。
+
+### 中等（1）
+- `npusim/prof/src/backend/analyzers/arch_diagram_analyzer.py:111` — 负 total_exec_time 仅记录 warning 后继续累加并参与后续计算，若 TickStart/TickEnd 乱序导致负值，total_exec_time 会持续为负，最终 per_instr_tput 被置 0，但 tput_sum 与 cnt 仍返回非零，调用方可能得到不一致的统计结果。  _[AI · llm-review]_
+  - 建议：在检测到负 total_exec_time 时，考虑将该区间贡献钳制为 0（如 total_exec_time += max(cur_time_rb - cur_time_lb, 0)），或在函数返回前统一将负值归零并保持 tput_sum/cnt 语义一致，避免仅告警后继续使用负分母。
+
+### 较低（1）
+- `npusim/prof/src/frontend/tracing/chrome_tracing_aicore_occupancy.py:66` — 空表时 start=end=0 使 total_duration_ticks=0，循环空转返回空 events；注释称与原先行为等价，但原代码在空表时会抛 ValueError，调用方若依赖异常做错误处理，行为变更可能未被覆盖。  _[AI · llm-review]_
+  - 建议：确认 get_occupancy_events 的调用方对空 events 返回有正确处理；如有必要在空表时显式提前 return [] 并补充注释说明语义变更，而非依赖 default=0 的隐式路径。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/122" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#121</span><span class="ttl">fix(npu-simulator): 修正 README 无效 br 标签与贡献指南锚点（关联 #118）</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>bed599711a</code></span><span>变更：+2 / −2</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=bed599711afef52ccdd2b6bfb8f460e2c79c1125 --&gt;
+&gt; PR #121 · 提交 `bed59971` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+2 / −2，1 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动仅修正 README.md 两处文档问题：将非法的 `&lt;/br&gt;` 改为合法的 `&lt;br&gt;`，并去除标题 emoji 中不可见的 U+FE0F 变体选择符以统一锚点生成，改动范围小、语义正确，未发现实质性问题。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/121" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#120</span><span class="ttl">docs: clarify when record exports VF JSON</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>57be73a8f8</code></span><span>变更：+1 / −1</span><span>引擎：规则 + AI</span><span>发现：1 条</span><span>行内意见：1 / 候选 1</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（1）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>docs/zh/user_guide/01_user_guide.md:74</code><span class="origin">AI · llm-review</span></div><div class="f-msg">新描述称“普通 `-g` 生成常规报告。使用 `-g vf` 可额外请求导出 VF JSON”，暗示普通 `-g` 不导出 VF JSON；但 PR 背景与源码依据（features.py 默认功能列表）表明默认报告选项集已包含 VF JSON 导出，`-g vf` 只是显式请求。该表述与源码行为可能不一致，会误导用户。</div><div class="f-sug">建议：核对 features.py 默认功能列表后统一措辞，例如：“仿真成功后自动生成分析报告；默认报告选项集已包含 VF JSON 导出，`-g vf` 可显式指定该导出。”避免让读者误以为普通 `-g` 不导出 VF JSON。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=57be73a8f8b4405d70fbb7fe3651d35883a2005d --&gt;
+&gt; PR #120 · 提交 `57be73a8` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+1 / −1，1 个文件
+
+**发现统计**：严重 0 · 中等 1 · 较低 0 · 提示 0（共 1 条）
+
+**行内意见**：已在 1 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动仅调整文档中 `--gen-report/-g` 的说明，意图澄清普通 `-g` 与 `-g vf` 的区别。但新描述与 PR 背景及源码依据存在矛盾：原说明称默认报告选项集已包含 VF JSON 导出，新说明改为 `-g vf` 才额外请求导出 VF JSON，可能误导用户认为普通 `-g` 不导出 VF JSON。建议核对 features.py 中默认功能列表后统一表述。
+
+### 中等（1）
+- `docs/zh/user_guide/01_user_guide.md:74` — 新描述称“普通 `-g` 生成常规报告。使用 `-g vf` 可额外请求导出 VF JSON”，暗示普通 `-g` 不导出 VF JSON；但 PR 背景与源码依据（features.py 默认功能列表）表明默认报告选项集已包含 VF JSON 导出，`-g vf` 只是显式请求。该表述与源码行为可能不一致，会误导用户。  _[AI · llm-review]_
+  - 建议：核对 features.py 默认功能列表后统一措辞，例如：“仿真成功后自动生成分析报告；默认报告选项集已包含 VF JSON 导出，`-g vf` 可显式指定该导出。”避免让读者误以为普通 `-g` 不导出 VF JSON。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/120" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#116</span><span class="ttl">fix(prof): guard zero total_exec_time in ArchDiagramAnalyzer throughput calculation</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-red">高</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>9fb321968a</code></span><span>变更：+95 / −2</span><span>引擎：规则 + AI</span><span>发现：1 条</span><span>行内意见：1 / 候选 1</span></div><h3 style="font-size:15px;margin:18px 0 6px">严重（1）</h3><div class="finding high"><div class="f-head"><span class="badge b-red">严重</span><code>tests/test_prof/test_arch_diagram_analyzer.py:3</code><span class="origin">AI · llm-review</span></div><div class="f-msg">新增测试文件第 3 行行首为 &#x27;+#&#x27;，即 diff 中该行被写成 &#x27;+# Licensed under the Apache License...&#x27;，实际文件内容会包含一个多余的 &#x27;+&#x27; 字符，导致 SyntaxError，整个测试模块无法导入执行。</div><div class="f-sug">建议：删除该行行首多余的 &#x27;+&#x27;，改为 &#x27;# Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);&#x27;。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=9fb321968a025e494a7ebcf2a0761350fa609551 --&gt;
+&gt; PR #116 · 提交 `9fb32196` · 引擎：规则 + AI · 总体风险：**高**
+
+**变更规模**：+95 / −2，2 个文件
+
+**发现统计**：严重 1 · 中等 0 · 较低 0 · 提示 0（共 1 条）
+
+**行内意见**：已在 1 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：修复方向正确：两处吞吐计算补充了 total_exec_time &lt;= 0 守卫，避免零耗时区间触发 ZeroDivisionError，并新增了对应单测。但测试文件存在一个会直接导致测试失败的语法错误（第 3 行行首多出 &#x27;+&#x27;），需修复后才能合入。
+
+### 严重（1）
+- `tests/test_prof/test_arch_diagram_analyzer.py:3` — 新增测试文件第 3 行行首为 &#x27;+#&#x27;，即 diff 中该行被写成 &#x27;+# Licensed under the Apache License...&#x27;，实际文件内容会包含一个多余的 &#x27;+&#x27; 字符，导致 SyntaxError，整个测试模块无法导入执行。  _[AI · llm-review]_
+  - 建议：删除该行行首多余的 &#x27;+&#x27;，改为 &#x27;# Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);&#x27;。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/116" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#115</span><span class="ttl">fix: 修复合并 trace 丢弃后续核心时间显示单位</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>5ed18d9fa5</code></span><span>变更：+24 / −6</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=5ed18d9fa5b2b51c92eb37f2e8a517361e376bd7 --&gt;
+&gt; PR #115 · 提交 `5ed18d9f` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+24 / −6，2 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：改动将“首个已加载核心”标志替换为“display_time_unit 仍为 None”判断，使合并时采用首个实际提供显示单位的核心，逻辑正确且与单核心读取一致；新增用例覆盖单芯片与全局合并场景。未发现实质性问题。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/115" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#109</span><span class="ttl">fix: 修复 .npu-rep CSV 导出误过滤合法表和视图名</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>484999ed9c</code></span><span>变更：+15 / −1</span><span>引擎：规则 + AI</span><span>发现：1 条</span></div><h3 style="font-size:15px;margin:18px 0 6px">提示（1）</h3><div class="finding info"><div class="f-head"><span class="badge b-gray">提示</span><code>npusim/prof/tools/export_csv.py:165</code><span class="origin">AI · llm-review</span></div><div class="f-msg">GLOB 在 SQLite 中默认区分大小写，而原 LIKE 对 ASCII 不区分大小写。若存在名为 SQLite_sequence 等大写变体的内部对象，将不再被过滤。实际 SQLite 内部对象均为小写 sqlite_ 前缀，风险很低，但行为与原先不完全等价。</div><div class="f-sug">建议：可保持现状（内部对象固定小写），或在注释中说明该大小写差异，避免后续维护者误解。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=484999ed9c328d23205183054af33ffb394c2be3 --&gt;
+&gt; PR #109 · 提交 `484999ed` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+15 / −1，2 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 1（共 1 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：修复思路正确：用 GLOB &#x27;sqlite_*&#x27; 替代 LIKE &#x27;sqlite_%&#x27;，避免下划线通配符误伤 sqliteCounter/SqliteMetrics 等合法对象，并补充了针对性测试。改动小且聚焦，未发现会导致错误或数据损坏的问题。
+
+### 提示（1）
+- `npusim/prof/tools/export_csv.py:165` — GLOB 在 SQLite 中默认区分大小写，而原 LIKE 对 ASCII 不区分大小写。若存在名为 SQLite_sequence 等大写变体的内部对象，将不再被过滤。实际 SQLite 内部对象均为小写 sqlite_ 前缀，风险很低，但行为与原先不完全等价。  _[AI · llm-review]_
+  - 建议：可保持现状（内部对象固定小写），或在注释中说明该大小写差异，避免后续维护者误解。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/109" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#93</span><span class="ttl">CANN开发者共建计划-清理 data_race_detection.py 中 _apply_cross_core_vc_wait_flag 重复的 if/else 分支</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>973743f50f</code></span><span>变更：+2 / −4</span><span>引擎：规则 + AI</span><span>发现：1 条</span></div><h3 style="font-size:15px;margin:18px 0 6px">提示（1）</h3><div class="finding info"><div class="f-head"><span class="badge b-gray">提示</span><code>（全局）</code><span class="origin">规则 · missing-tests</span></div><div class="f-msg">本 PR 修改了代码，但未包含测试变更。</div><div class="f-sug">建议：建议补充或更新覆盖改动的测试用例。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=973743f50f4d1bdc78f34bae41e4fbdc1a4f7773 --&gt;
+&gt; PR #93 · 提交 `973743f5` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+2 / −4，1 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 1（共 1 条）
+
+规则检视共发现 1 个问题（严重 0、中等 0、较低 0、提示 1）。
+
+**AI 总结**：该改动将 if/else 中完全相同的 update_logic_time 调用合并为顺序执行，语义等价，属于合理的冗余分支清理，未发现实质问题。
+
+### 提示（1）
+- （全局） — 本 PR 修改了代码，但未包含测试变更。  _[规则 · missing-tests]_
+  - 建议：建议补充或更新覆盖改动的测试用例。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/93" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details></section><footer><span>由 GitHub Actions 自动生成 · <a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></span><span>同一提交不会重复评论</span></footer>
+</div>
+</body>
+</html>
