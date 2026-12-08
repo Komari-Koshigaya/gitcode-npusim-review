@@ -171,11 +171,33 @@
           "rules",
           "llm"
         ],
-        "findings_count": 2,
-        "head_sha": "9be65f9fd68597b3402367a669bf09e0597ac570",
-        "inline_posted": 2,
-        "reviewed_at": "2026-12-07T10:25:06+08:00",
+        "findings_count": 4,
+        "head_sha": "5464a35cc1c59deb41dd93cd96a839bd8a40abc1",
+        "inline_posted": 3,
+        "reviewed_at": "2026-12-08T15:03:12+08:00",
         "severity": "medium"
+      },
+      "124": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 9,
+        "head_sha": "ef033fdd8b460ccf08ee64d7f87c3c4698e0b18d",
+        "inline_posted": 3,
+        "reviewed_at": "2026-12-08T15:03:12+08:00",
+        "severity": "high"
+      },
+      "126": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 1,
+        "head_sha": "a6399a252bd7a2d18ffc2be8ada50b8c8d8e6982",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-08T15:03:12+08:00",
+        "severity": "low"
       },
       "59": {
         "engines": [
