@@ -122,6 +122,17 @@
         "reviewed_at": "2026-12-06T10:13:55+08:00",
         "severity": "medium"
       },
+      "115": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 2,
+        "head_sha": "5ed18d9fa5b2b51c92eb37f2e8a517361e376bd7",
+        "inline_posted": 2,
+        "reviewed_at": "2026-12-10T17:22:53+08:00",
+        "severity": "low"
+      },
       "116": {
         "engines": [
           "rules",
@@ -171,11 +182,11 @@
           "rules",
           "llm"
         ],
-        "findings_count": 3,
-        "head_sha": "0f721b12d6a6f5d5a58dbf8c12171807f3277466",
+        "findings_count": 4,
+        "head_sha": "5990bc654e1d846d7955b9ae9e220e8a22b939a5",
         "inline_posted": 3,
-        "reviewed_at": "2026-12-09T13:29:34+08:00",
-        "severity": "low"
+        "reviewed_at": "2026-12-10T17:22:53+08:00",
+        "severity": "medium"
       },
       "124": {
         "engines": [
@@ -209,6 +220,39 @@
         "inline_posted": 2,
         "reviewed_at": "2026-12-09T13:29:34+08:00",
         "severity": "low"
+      },
+      "128": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 2,
+        "head_sha": "1bdc585cdfec8f34ae315882df66b9445169ab26",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-10T17:22:53+08:00",
+        "severity": "low"
+      },
+      "129": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 9,
+        "head_sha": "ac740e1208f503e0d2424733619b5e81f5a53389",
+        "inline_posted": 3,
+        "reviewed_at": "2026-12-10T17:22:53+08:00",
+        "severity": "high"
+      },
+      "130": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 5,
+        "head_sha": "7c4da28da08e68ecb228c9f0919aa0d2f17510c1",
+        "inline_posted": 3,
+        "reviewed_at": "2026-12-10T17:22:53+08:00",
+        "severity": "medium"
       },
       "59": {
         "engines": [

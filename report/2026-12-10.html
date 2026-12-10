@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>npu-simulator PR 检视日报 · 2026-12-10</title>
+<style>:root{
+  color-scheme: dark;
+  --bg:#0a0f1c; --panel:#111c33; --panel-2:#0d1628; --text:#e6edf7; --muted:#93a4c3;
+  --border:rgba(120,150,200,.18); --border-strong:rgba(120,150,200,.34);
+  --accent:#5b8cff; --green:#34d399; --amber:#fbbf24; --red:#f87171; --gray:#94a3b8;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --bg:#f4f7fc; --panel:#ffffff; --panel-2:#f7fafd; --text:#0f1b33; --muted:#5b6b86;
+    --border:rgba(30,50,90,.12); --border-strong:rgba(30,50,90,.22);
+    --shadow:0 12px 34px rgba(30,50,90,.08);
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--text);line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(34,211,238,.12), transparent 55%),
+    var(--bg);
+}
+.container{max-width:1140px;margin:0 auto;padding:32px 20px 72px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.hero{padding:8px 0 20px}
+.hero .eyebrow{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{margin:6px 0 8px;font-size:30px;line-height:1.25;letter-spacing:-.01em}
+.hero .meta{color:var(--muted);font-size:14px}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hero .links a{font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat .k{color:var(--muted);font-size:12px;letter-spacing:.05em}
+.stat .v{font-size:28px;font-weight:750;margin-top:4px}
+.section{margin-top:28px}
+.section h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.section h2 .count{color:var(--muted);font-size:13px;font-weight:500}
+.notice{border:1px solid var(--border-strong);background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.notice.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.notice.blue{border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.08)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--panel-2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(91,140,255,.05)}
+td .title{font-weight:600}
+td .sub{color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid transparent;white-space:nowrap}
+.b-green{background:rgba(52,211,153,.14);color:var(--green);border-color:rgba(52,211,153,.32)}
+.b-red{background:rgba(248,113,113,.14);color:var(--red);border-color:rgba(248,113,113,.32)}
+.b-amber{background:rgba(251,191,36,.14);color:var(--amber);border-color:rgba(251,191,36,.32)}
+.b-blue{background:rgba(91,140,255,.16);color:var(--accent);border-color:rgba(91,140,255,.34)}
+.b-gray{background:rgba(148,163,184,.14);color:var(--gray);border-color:rgba(148,163,184,.3)}
+.pr{border:1px solid var(--border);border-radius:16px;background:var(--panel);margin:14px 0;overflow:hidden;box-shadow:var(--shadow)}
+.pr>summary{cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}
+.pr>summary::-webkit-details-marker{display:none}
+.pr>summary .num{font-weight:750;color:var(--muted)}
+.pr>summary .ttl{font-weight:650}
+.pr>summary .spacer{flex:1}
+.pr-body{padding:4px 18px 20px;border-top:1px solid var(--border)}
+.pr-body .grid{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13px;margin:12px 0}
+.finding{border-left:3px solid var(--border-strong);padding:10px 14px;margin:12px 0;background:var(--panel-2);border-radius:0 10px 10px 0}
+.finding.high{border-left-color:var(--red)}
+.finding.medium{border-left-color:var(--amber)}
+.finding.low{border-left-color:var(--accent)}
+.finding.info{border-left-color:var(--gray)}
+.f-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.f-head code{background:rgba(148,163,184,.14);padding:1px 7px;border-radius:6px;font-size:12.5px}
+.f-head .origin{color:var(--muted);font-size:12px}
+.f-msg{margin-top:6px;font-weight:550}
+.f-sug{margin-top:4px;color:var(--muted);font-size:13px}
+.snippet{background:rgba(0,0,0,.16);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:8px 0 0;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+details.block{margin:12px 0}
+details.block>summary{cursor:pointer;color:var(--accent);font-size:13px;padding:4px 0}
+pre.comment{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;max-height:440px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.err{border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--border-strong);border-radius:16px}
+.run-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.run-card .date{font-size:18px;font-weight:750;min-width:130px}
+.run-card .nums{color:var(--muted);font-size:13px}
+.run-card .spacer{flex:1}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:640px){
+  .hero h1{font-size:23px}
+  .stat .v{font-size:23px}
+}</style>
+</head>
+<body>
+<div class="container">
+<header class="hero"><div class="eyebrow">Automated Pull Request Review</div><h1>npu-simulator PR 检视日报 · 2026-12-10</h1><div class="meta">生成时间：2026-12-10 17:22:53 +0800 · 目标仓库：<a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></div><div class="links"><a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">GitCode PR 列表 ↗</a><a href="https://github.com/Komari-Koshigaya/gitcode-npusim-review" target="_blank" rel="noopener">GitHub 仓库 ↗</a><a href="./index.html">历史报告</a></div></header><div class="stats"><div class="stat"><div class="k">开启中的 PR</div><div class="v">15</div></div><div class="stat"><div class="k">本次检视</div><div class="v">8</div></div><div class="stat"><div class="k">已提交意见</div><div class="v">5</div></div><div class="stat"><div class="k">跳过（无新提交）</div><div class="v">7</div></div><div class="stat"><div class="k">仅报告·未提交</div><div class="v">3</div></div><div class="stat"><div class="k">行内意见</div><div class="v">12</div></div><div class="stat"><div class="k">失败</div><div class="v">0</div></div><div class="stat"><div class="k">发现总数</div><div class="v">22</div></div></div><section class="section"><h2>开启中的 PR 一览 <span class="count">共 15 个</span></h2><div class="table-wrap"><table><thead><tr><th>PR</th><th>标题 / 分支</th><th>作者</th><th>状态</th><th>风险</th><th>发现</th></tr></thead><tbody><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/130" target="_blank" rel="noopener">#130</a></td><td><span class="title">perf(prof): index VF intervals and function ranges with bisect in RooflineAnalyzer</span><div class="sub">perf/roofline-analyzer-bisect-indexing -&gt; master</div></td><td>hanggongmao1</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>5</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/129" target="_blank" rel="noopener">#129</a></td><td><span class="title">perf(detection): optimize UB and GM cross-core race detection</span><div class="sub">perf/detection-ub-cross-core-vc -&gt; master</div></td><td>hanggongmao1</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-red">高</span></td><td>9</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/128" target="_blank" rel="noopener">#128</a></td><td><span class="title">fix(prof): 修复 stage_reporter 在 total_time 为 0 时的除零崩溃（关联 #102）</span><div class="sub">fix/issue-102-stage-reporter-zero-total -&gt; master</div></td><td>Orwyrow</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-blue">低</span></td><td>2</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/126" target="_blank" rel="noopener">#126</a></td><td><span class="title">fix(tests): 在 report 单元测试中使用 contextlib.closing 显式关闭 sqlite3 连接</span><div class="sub">fix/close-sqlite-connections-in-tests -&gt; master</div></td><td>GitCode_xixi</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/125" target="_blank" rel="noopener">#125</a></td><td><span class="title">docs(zh): 修复 4 处过时/失效文档引用</span><div class="sub">fix/docs-outdated-and-broken-refs -&gt; master</div></td><td>liuwei6</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/122" target="_blank" rel="noopener">#122</a></td><td><span class="title">fix(prof): 零时长与空数据下分析器不再除零崩溃</span><div class="sub">fix/prof-zero-guards -&gt; master</div></td><td>gcw_pyX6elFL</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>4</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/121" target="_blank" rel="noopener">#121</a></td><td><span class="title">fix(npu-simulator): 修正 README 无效 br 标签与贡献指南锚点（关联 #118）</span><div class="sub">fix/issue-118-readme-md -&gt; master</div></td><td>Orwyrow</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/120" target="_blank" rel="noopener">#120</a></td><td><span class="title">docs: clarify when record exports VF JSON</span><div class="sub">codex/docs-npusim-vf-json-default -&gt; master</div></td><td>gcw_5iv7qIRF</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/118" target="_blank" rel="noopener">#118</a></td><td><span class="title">【CANN开发者共建计划】fix(prof): isolate intra-block sync counters per core</span><div class="sub">fix/intra-block-sync-counters-per-core -&gt; master</div></td><td>Oscar_hua</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/117" target="_blank" rel="noopener">#117</a></td><td><span class="title">docs: verify the NPUSim wheel in its install target</span><div class="sub">docs/verify-wheel-target-install -&gt; master</div></td><td>chenge1</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/116" target="_blank" rel="noopener">#116</a></td><td><span class="title">fix(prof): guard zero total_exec_time in ArchDiagramAnalyzer throughput calculation</span><div class="sub">fix/arch-diagram-zero-exec-time-guard -&gt; master</div></td><td>m0_62325875</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/115" target="_blank" rel="noopener">#115</a></td><td><span class="title">fix: 修复合并 trace 丢弃后续核心时间显示单位</span><div class="sub">fix/merged-trace-keep-first-available-display-unit -&gt; master</div></td><td>gcw_Z57idahf</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-blue">低</span></td><td>2</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/110" target="_blank" rel="noopener">#110</a></td><td><span class="title">fix: 拒绝无法表示为有限秒数的 record 超时参数</span><div class="sub">fix/reject-nonfinite-record-timeouts -&gt; master</div></td><td>gcw_Z57idahf</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/109" target="_blank" rel="noopener">#109</a></td><td><span class="title">fix: 修复 .npu-rep CSV 导出误过滤合法表和视图名</span><div class="sub">fix/preserve-sqlite-prefix-report-tables -&gt; master</div></td><td>gcw_Z57idahf</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/92" target="_blank" rel="noopener">#92</a></td><td><span class="title">CANN开发者共建计划-修正 BandwidthAnalyzer 区间合并排序键并过滤空 ProcessedBytes</span><div class="sub">fix/patch-issue87-slot063 -&gt; master</div></td><td>duvector2014</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr></tbody></table></div></section><section class="section"><h2>已检视 PR 明细</h2><details class="pr"><summary><span class="num">#130</span><span class="ttl">perf(prof): index VF intervals and function ranges with bisect in RooflineAnalyzer</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>7c4da28da0</code></span><span>变更：+804 / −212</span><span>引擎：规则 + AI</span><span>发现：5 条</span><span>行内意见：3 / 候选 3</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（3）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/roofline_analyzer.py:183</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`_collect_vf_candidates` 用 `bisect_left(starts, end)` 作为上界，排除了 `ExecInstrTickStart == end` 的条目；原始逻辑要求 `TickStart &lt; end`，这一点一致。但原始还要求 `TickEnd &lt;= end`，新代码在循环内用 `entries[idx][1] &lt;= end` 过滤，逻辑等价。真正的问题是：当 `start &gt;= end` 时直接返回空集，而原始逻辑在 `start == end` 时也会因 `TickStart &gt;= start and TickStart &lt; end` 恒假返回空集，行为一致。此处无实质缺陷，但 `bisect_left(starts, end)` 与循环内 `&lt;= end` 的双重过滤略显冗余，建议在注释中说明上界为开区间以匹配原始语义。</div><div class="f-sug">建议：建议补充注释说明 `bisect_left(starts, end)` 对应原始 `TickStart &lt; end` 的开区间语义，避免后续维护者误改为 `bisect_right`。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/roofline_analyzer.py:264</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`_build_references` 中 `selected = len({r[&quot;ExecInstrCoreId&quot;] for r in rows})` 现在基于 SQL 过滤后的 rows 计算，而原实现 `_calculate` 返回 `sorted(selected)` 并传入 `_references`，其中 `selected` 是 `BackendDBManager.get_active_cores()` 的集合。当活跃核在 ExecutedInstructions 中无任何指令时，新实现会少计 ActiveCoreCount，导致 RooflineMetadata 语义变化。</div><div class="f-sug">建议：改为将 `_calculate` 中的 `selected`（活跃核集合）传入 `_build_references`，或显式使用 `len(selected)` 而非从 rows 推导，以保持与原输出语义一致。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/roofline_analyzer.py:473</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`_memory_facts` 中 `ub_bytes[eid] += pb` 与 `simt_ub_bytes[eid] += pb` 未对 `ProcessedBytes` 为 NULL 做保护；原实现同样存在该风险，但本次重构声称&quot;加固异常数据解析&quot;，且 `_table_bytes` 已对 NULL 做了过滤，此处不一致。若 UbRwStatistics.ProcessedBytes 为 NULL 会抛 TypeError。</div><div class="f-sug">建议：在累加前判断 `if pb is not None:`，与 `_table_bytes` 的 NULL 处理保持一致。</div></div><h3 style="font-size:15px;margin:18px 0 6px">较低（2）</h3><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/prof/src/backend/analyzers/roofline_analyzer.py:116</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`parse_extend_params` 对非 str/dict 类型（如 int、list）直接进入 `json.loads(raw)`，对 int 会抛 TypeError 被捕获并计数，对 list 会成功解析但随后被 `isinstance(parsed, dict)` 拦截计数。行为正确，但 `raw` 为 bytes 时 `json.loads` 可解析，未在类型检查中显式处理，属于边界模糊。</div><div class="f-sug">建议：可显式将 `bytes` 纳入允许类型或在文档中说明，避免后续调用方传入 bytes 时行为不明确。</div></div><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>tests/test_prof/test_roofline_analyzer.py:437</code><span class="origin">AI · llm-review</span></div><div class="f-msg">扩展性测试用 `assertLess(elapsed, 5.0)` 作为性能断言，在 CI 负载波动或慢速机器上可能偶发失败，属于不稳定的时间敏感断言。</div><div class="f-sug">建议：建议放宽阈值（如 10s）或改为相对基线对比，或标记为性能测试单独运行，避免 CI 抖动导致误报。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=7c4da28da08e68ecb228c9f0919aa0d2f17510c1 --&gt;
+&gt; PR #130 · 提交 `7c4da28d` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+804 / −212，2 个文件
+
+**发现统计**：严重 0 · 中等 3 · 较低 2 · 提示 0（共 5 条）
+
+**行内意见**：已在 3 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：整体重构方向合理，bisect 索引与 SQL 过滤能显著降低复杂度，测试覆盖较全。但发现几处与改动直接相关的真实缺陷：`_collect_vf_candidates` 的区间上界过滤与原始逻辑不一致（原始要求 `TickEnd &lt;= end`，新实现用 `&lt;= end` 判断但候选收集用 `bisect_left(starts, end)` 排除 start==end，需核对边界）；`_build_references` 中 `selected` 改为基于过滤后的 rows 计算，与原先 `sorted(selected)` 语义不同；`_memory_facts` 中 `UbRwStatistics.ProcessedBytes` 为 NULL 时 `+= None` 会抛异常（原实现同样有风险但新代码未加固）；`parse_extend_params` 对非 str/dict 类型（如 int）会走 json.loads 抛 TypeError 被捕获，但 `diagnostics` 为 None 时静默，行为可接受。最需关注的是 `_collect_vf_candidates` 的边界与 `_build_references` 的 selected 语义变化。
+
+### 中等（3）
+- `npusim/prof/src/backend/analyzers/roofline_analyzer.py:183` — `_collect_vf_candidates` 用 `bisect_left(starts, end)` 作为上界，排除了 `ExecInstrTickStart == end` 的条目；原始逻辑要求 `TickStart &lt; end`，这一点一致。但原始还要求 `TickEnd &lt;= end`，新代码在循环内用 `entries[idx][1] &lt;= end` 过滤，逻辑等价。真正的问题是：当 `start &gt;= end` 时直接返回空集，而原始逻辑在 `start == end` 时也会因 `TickStart &gt;= start and TickStart &lt; end` 恒假返回空集，行为一致。此处无实质缺陷，但 `bisect_left(starts, end)` 与循环内 `&lt;= end` 的双重过滤略显冗余，建议在注释中说明上界为开区间以匹配原始语义。  _[AI · llm-review]_
+  - 建议：建议补充注释说明 `bisect_left(starts, end)` 对应原始 `TickStart &lt; end` 的开区间语义，避免后续维护者误改为 `bisect_right`。
+- `npusim/prof/src/backend/analyzers/roofline_analyzer.py:264` — `_build_references` 中 `selected = len({r[&quot;ExecInstrCoreId&quot;] for r in rows})` 现在基于 SQL 过滤后的 rows 计算，而原实现 `_calculate` 返回 `sorted(selected)` 并传入 `_references`，其中 `selected` 是 `BackendDBManager.get_active_cores()` 的集合。当活跃核在 ExecutedInstructions 中无任何指令时，新实现会少计 ActiveCoreCount，导致 RooflineMetadata 语义变化。  _[AI · llm-review]_
+  - 建议：改为将 `_calculate` 中的 `selected`（活跃核集合）传入 `_build_references`，或显式使用 `len(selected)` 而非从 rows 推导，以保持与原输出语义一致。
+- `npusim/prof/src/backend/analyzers/roofline_analyzer.py:473` — `_memory_facts` 中 `ub_bytes[eid] += pb` 与 `simt_ub_bytes[eid] += pb` 未对 `ProcessedBytes` 为 NULL 做保护；原实现同样存在该风险，但本次重构声称&quot;加固异常数据解析&quot;，且 `_table_bytes` 已对 NULL 做了过滤，此处不一致。若 UbRwStatistics.ProcessedBytes 为 NULL 会抛 TypeError。  _[AI · llm-review]_
+  - 建议：在累加前判断 `if pb is not None:`，与 `_table_bytes` 的 NULL 处理保持一致。
+
+### 较低（2）
+- `npusim/prof/src/backend/analyzers/roofline_analyzer.py:116` — `parse_extend_params` 对非 str/dict 类型（如 int、list）直接进入 `json.loads(raw)`，对 int 会抛 TypeError 被捕获并计数，对 list 会成功解析但随后被 `isinstance(parsed, dict)` 拦截计数。行为正确，但 `raw` 为 bytes 时 `json.loads` 可解析，未在类型检查中显式处理，属于边界模糊。  _[AI · llm-review]_
+  - 建议：可显式将 `bytes` 纳入允许类型或在文档中说明，避免后续调用方传入 bytes 时行为不明确。
+- `tests/test_prof/test_roofline_analyzer.py:437` — 扩展性测试用 `assertLess(elapsed, 5.0)` 作为性能断言，在 CI 负载波动或慢速机器上可能偶发失败，属于不稳定的时间敏感断言。  _[AI · llm-review]_
+  - 建议：建议放宽阈值（如 10s）或改为相对基线对比，或标记为性能测试单独运行，避免 CI 抖动导致误报。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/130" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#129</span><span class="ttl">perf(detection): optimize UB and GM cross-core race detection</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-red">高</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>ac740e1208</code></span><span>变更：+1146 / −341</span><span>引擎：规则 + AI</span><span>发现：9 条</span><span>行内意见：3 / 候选 3</span></div><h3 style="font-size:15px;margin:18px 0 6px">严重（2）</h3><div class="finding high"><div class="f-head"><span class="badge b-red">严重</span><code>npusim/core/report/detections/cross_core_race_ops.py:465</code><span class="origin">AI · llm-review</span></div><div class="f-msg">UB 去重键改为 (rep_idx, later_sub, rule)，而旧实现使用 (i, rule)（i 为地址遍历序中的当前事件索引），且 PR 描述称“对齐 GM 去重语义”。这会导致同一 earlier 事件对同一 later 子核的多个不同 later 事件只保留一个，输出集合与旧实现不再等价，可能漏报真实竞态。</div><div class="f-sug">建议：确认该语义变更是否为有意行为；若需保持与旧实现 100% 等价，应保留 (rep_idx, rule) 键或明确在 PR 描述与测试中说明输出集合变化，并补充针对多 later 同子核场景的等价性测试。</div></div><div class="finding high"><div class="f-head"><span class="badge b-red">严重</span><code>npusim/core/report/detections/cross_core_race_ops.py:102</code><span class="origin">AI · llm-review</span></div><div class="f-msg">ub_subcore_id 先按文件名推断，再回退到 _CORE_TYPE_TO_SUB.get(ev.core_type_id, ev.sub)。旧实现顺序为：文件名 → core_type_id 显式分支 → ev.sub。新实现用 dict.get 默认值 ev.sub，当 core_type_id 为 0 或未知值时行为与旧实现一致，但当 core_type_id 存在且映射缺失时（例如未来新增类型）会静默回退到 ev.sub，而旧实现同样回退到 ev.sub，看似等价；然而旧实现对 core_type_id==1/2/3 有显式分支，新实现依赖 _CORE_TYPE_TO_SUB 映射，需确认映射完整且与旧分支一致（1→0,2→1,3→2 已一致）。此外 lru_cache 以 file_path 为键，若不同 core 的同名文件路径相同会错误复用，需确认 file 字段全局唯一。</div><div class="f-sug">建议：确认 ev.file 在跨 core 场景下全局唯一（含 core 路径），否则 lru_cache 会跨 core 错误复用子核 ID；建议在缓存键中加入 core 或使用完整路径。</div></div><h3 style="font-size:15px;margin:18px 0 6px">中等（4）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/core/report/detections/cross_core_race_ops.py:239</code><span class="origin">AI · llm-review</span></div><div class="f-msg">run_gm_cross_core_detection 新增“单核快退”：当所有 gm_events 同 core 时直接返回 []。旧实现仍会构建 VC 并扫描，虽然同核事件在 _record_cross_core_pair 中会被 other_ev.core == cur_ev.core 过滤，结果应为空，但需确认旧实现是否可能因 sync 事件跨核而产生跨核报告（sync 事件不参与 gm_events 扫描，故应等价）。风险较低但属于行为分支新增。</div><div class="f-sug">建议：补充单核 + 跨核 sync 事件的等价性测试，确认快退不改变输出。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/core/report/detections/cross_core_race_ops.py:243</code><span class="origin">AI · llm-review</span></div><div class="f-msg">新增 has_cross_core_sync 判断：无显式跨核同步时 vt_map=None，跳过 VC 构建。旧实现始终调用 build_cross_core_vc。若 build_cross_core_vc 在无同步时仍可能产生非平凡 VC（例如基于 tick 的逻辑时钟推进导致 has_happens_before_relation 为真），则新逻辑会改变结果。PR 描述称“无同步时降级为 assume no sync（as before）”，需验证 build_cross_core_vc 在无同步时确实不产生 happens-before。</div><div class="f-sug">建议：补充无同步场景下新旧实现输出等价的随机化测试，或确认 build_cross_core_vc 在无跨核同步时 VC 不建立 happens-before。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/core/report/detections/cross_core_race_ops.py:529</code><span class="origin">AI · llm-review</span></div><div class="f-msg">_sweep_ub_block_pairs 中仅当 partners 非空且 ends[i] &gt; cur_ev.addr 时才将当前事件压入 cur_heap。若某子核的 partner 列表为空（例如纯 veccore0/veccore1 block 被 _build_block_partner_subs 排除），该子核事件不会入堆，这是有意的；但若 partners 非空而 ends[i] &lt;= cur_ev.addr（size&lt;=0），事件不入堆，后续也不会被其他子核扫描到，与旧实现 Interval.overlap 对零长区间的处理需确认一致。</div><div class="f-sug">建议：确认零长/负 size 事件在旧实现中确实不产生重叠（Interval.overlap 语义），并补充边界测试。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/core/report/detections/cross_core_race_ops.py:321</code><span class="origin">AI · llm-review</span></div><div class="f-msg">_apply_ub_block_vc_synced 中 sync 事件的 sub 若不在 idx 中会被 continue 跳过，而旧实现同样有 `if s not in vc: continue`，行为一致；但新实现 subs_set 在 block_sync 存在时会并入 sync_subs_by_block，导致 subs 集合可能包含仅出现在 sync 中的子核，从而改变 VC 维度与 idx，进而影响 has_happens_before_relation 结果。旧实现 subs 仅来自 ub_events 与 sync_events 合并后的 items（旧代码 by_block 同时加入 ub 和 sync，故 subs 也包含 sync 子核），需确认等价。</div><div class="f-sug">建议：核对旧实现 by_block 是否确实将 sync 事件纳入 subs 计算；若旧实现 subs 仅来自 ub_events，则新实现并入 sync_subs 会改变 VC 维度，需修正。</div></div><h3 style="font-size:15px;margin:18px 0 6px">较低（3）</h3><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/core/report/detections/cross_core_race_ops.py:569</code><span class="origin">AI · llm-review</span></div><div class="f-msg">has_intra_wait 判断使用 `_is_intra_block_sync(ev, sync_event_cls) and not ev.kind.startswith(&quot;SET&quot;)`，当 sync_event_cls 为 None 时 _is_intra_block_sync 回退到 hasattr 检查，但随后访问 ev.kind 可能对非 sync 事件抛 AttributeError。当前调用方均传入 IntraBlockSyncEvent，风险低，但作为公共 helper 不够健壮。</div><div class="f-sug">建议：在 has_intra_wait 计算前先过滤 isinstance(ev, sync_event_cls) 或使用 getattr(ev, &#x27;kind&#x27;, &#x27;&#x27;)。</div></div><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/core/report/detections/data_race_detection.py:2486</code><span class="origin">AI · llm-review</span></div><div class="f-msg">在模块中部（collect_intra_block_sync_events 之后）新增一批模块级别名赋值（CUBE_FIXPIPE_UB_WRITE_NAMES、_ub_cross_core_race_rule 等），与文件顶部 import 风格不一致，且 CUBE_FIXPIPE_UB_WRITE_NAMES 作为公共常量在模块中部定义不利于发现。</div><div class="f-sug">建议：将常量与别名统一移至模块顶部 import 区域附近，保持可读性。</div></div><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>tests/test_core/test_report/test_detections/test_ub_cross_core_race_perf.py:19</code><span class="origin">AI · llm-review</span></div><div class="f-msg">测试文件导入 time 并包含性能回归测试（64–128 block 规模），在 CI 上可能因机器差异导致不稳定或拖慢测试套件。</div><div class="f-sug">建议：将性能回归测试标记为 slow/benchmark 并默认跳过，或改为断言复杂度相关的调用次数而非墙钟时间。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=ac740e1208f503e0d2424733619b5e81f5a53389 --&gt;
+&gt; PR #129 · 提交 `ac740e12` · 引擎：规则 + AI · 总体风险：**高**
+
+**变更规模**：+1146 / −341，3 个文件
+
+**发现统计**：严重 2 · 中等 4 · 较低 3 · 提示 0（共 9 条）
+
+**行内意见**：已在 3 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次重构将 GM/UB 跨核竞态检测逻辑抽取到 cross_core_race_ops.py，并引入按 block 预分组、最小堆扫描与 lru_cache 等优化，整体方向合理。但评审发现若干与改动直接相关的语义/正确性风险：UB 去重键与 GM 不一致导致输出集合变化、UB 子核解析优先级与旧实现不同、GM 无同步快退可能改变原有行为、以及若干边界条件（空 size、sync 事件 sub 不在 subs 中）处理需确认。建议作者针对这些点补充等价性验证或修正后再合入。
+
+### 严重（2）
+- `npusim/core/report/detections/cross_core_race_ops.py:465` — UB 去重键改为 (rep_idx, later_sub, rule)，而旧实现使用 (i, rule)（i 为地址遍历序中的当前事件索引），且 PR 描述称“对齐 GM 去重语义”。这会导致同一 earlier 事件对同一 later 子核的多个不同 later 事件只保留一个，输出集合与旧实现不再等价，可能漏报真实竞态。  _[AI · llm-review]_
+  - 建议：确认该语义变更是否为有意行为；若需保持与旧实现 100% 等价，应保留 (rep_idx, rule) 键或明确在 PR 描述与测试中说明输出集合变化，并补充针对多 later 同子核场景的等价性测试。
+- `npusim/core/report/detections/cross_core_race_ops.py:102` — ub_subcore_id 先按文件名推断，再回退到 _CORE_TYPE_TO_SUB.get(ev.core_type_id, ev.sub)。旧实现顺序为：文件名 → core_type_id 显式分支 → ev.sub。新实现用 dict.get 默认值 ev.sub，当 core_type_id 为 0 或未知值时行为与旧实现一致，但当 core_type_id 存在且映射缺失时（例如未来新增类型）会静默回退到 ev.sub，而旧实现同样回退到 ev.sub，看似等价；然而旧实现对 core_type_id==1/2/3 有显式分支，新实现依赖 _CORE_TYPE_TO_SUB 映射，需确认映射完整且与旧分支一致（1→0,2→1,3→2 已一致）。此外 lru_cache 以 file_path 为键，若不同 core 的同名文件路径相同会错误复用，需确认 file 字段全局唯一。  _[AI · llm-review]_
+  - 建议：确认 ev.file 在跨 core 场景下全局唯一（含 core 路径），否则 lru_cache 会跨 core 错误复用子核 ID；建议在缓存键中加入 core 或使用完整路径。
+
+### 中等（4）
+- `npusim/core/report/detections/cross_core_race_ops.py:239` — run_gm_cross_core_detection 新增“单核快退”：当所有 gm_events 同 core 时直接返回 []。旧实现仍会构建 VC 并扫描，虽然同核事件在 _record_cross_core_pair 中会被 other_ev.core == cur_ev.core 过滤，结果应为空，但需确认旧实现是否可能因 sync 事件跨核而产生跨核报告（sync 事件不参与 gm_events 扫描，故应等价）。风险较低但属于行为分支新增。  _[AI · llm-review]_
+  - 建议：补充单核 + 跨核 sync 事件的等价性测试，确认快退不改变输出。
+- `npusim/core/report/detections/cross_core_race_ops.py:243` — 新增 has_cross_core_sync 判断：无显式跨核同步时 vt_map=None，跳过 VC 构建。旧实现始终调用 build_cross_core_vc。若 build_cross_core_vc 在无同步时仍可能产生非平凡 VC（例如基于 tick 的逻辑时钟推进导致 has_happens_before_relation 为真），则新逻辑会改变结果。PR 描述称“无同步时降级为 assume no sync（as before）”，需验证 build_cross_core_vc 在无同步时确实不产生 happens-before。  _[AI · llm-review]_
+  - 建议：补充无同步场景下新旧实现输出等价的随机化测试，或确认 build_cross_core_vc 在无跨核同步时 VC 不建立 happens-before。
+- `npusim/core/report/detections/cross_core_race_ops.py:529` — _sweep_ub_block_pairs 中仅当 partners 非空且 ends[i] &gt; cur_ev.addr 时才将当前事件压入 cur_heap。若某子核的 partner 列表为空（例如纯 veccore0/veccore1 block 被 _build_block_partner_subs 排除），该子核事件不会入堆，这是有意的；但若 partners 非空而 ends[i] &lt;= cur_ev.addr（size&lt;=0），事件不入堆，后续也不会被其他子核扫描到，与旧实现 Interval.overlap 对零长区间的处理需确认一致。  _[AI · llm-review]_
+  - 建议：确认零长/负 size 事件在旧实现中确实不产生重叠（Interval.overlap 语义），并补充边界测试。
+- `npusim/core/report/detections/cross_core_race_ops.py:321` — _apply_ub_block_vc_synced 中 sync 事件的 sub 若不在 idx 中会被 continue 跳过，而旧实现同样有 `if s not in vc: continue`，行为一致；但新实现 subs_set 在 block_sync 存在时会并入 sync_subs_by_block，导致 subs 集合可能包含仅出现在 sync 中的子核，从而改变 VC 维度与 idx，进而影响 has_happens_before_relation 结果。旧实现 subs 仅来自 ub_events 与 sync_events 合并后的 items（旧代码 by_block 同时加入 ub 和 sync，故 subs 也包含 sync 子核），需确认等价。  _[AI · llm-review]_
+  - 建议：核对旧实现 by_block 是否确实将 sync 事件纳入 subs 计算；若旧实现 subs 仅来自 ub_events，则新实现并入 sync_subs 会改变 VC 维度，需修正。
+
+### 较低（3）
+- `npusim/core/report/detections/cross_core_race_ops.py:569` — has_intra_wait 判断使用 `_is_intra_block_sync(ev, sync_event_cls) and not ev.kind.startswith(&quot;SET&quot;)`，当 sync_event_cls 为 None 时 _is_intra_block_sync 回退到 hasattr 检查，但随后访问 ev.kind 可能对非 sync 事件抛 AttributeError。当前调用方均传入 IntraBlockSyncEvent，风险低，但作为公共 helper 不够健壮。  _[AI · llm-review]_
+  - 建议：在 has_intra_wait 计算前先过滤 isinstance(ev, sync_event_cls) 或使用 getattr(ev, &#x27;kind&#x27;, &#x27;&#x27;)。
+- `npusim/core/report/detections/data_race_detection.py:2486` — 在模块中部（collect_intra_block_sync_events 之后）新增一批模块级别名赋值（CUBE_FIXPIPE_UB_WRITE_NAMES、_ub_cross_core_race_rule 等），与文件顶部 import 风格不一致，且 CUBE_FIXPIPE_UB_WRITE_NAMES 作为公共常量在模块中部定义不利于发现。  _[AI · llm-review]_
+  - 建议：将常量与别名统一移至模块顶部 import 区域附近，保持可读性。
+- `tests/test_core/test_report/test_detections/test_ub_cross_core_race_perf.py:19` — 测试文件导入 time 并包含性能回归测试（64–128 block 规模），在 CI 上可能因机器差异导致不稳定或拖慢测试套件。  _[AI · llm-review]_
+  - 建议：将性能回归测试标记为 slow/benchmark 并默认跳过，或改为断言复杂度相关的调用次数而非墙钟时间。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/129" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#128</span><span class="ttl">fix(prof): 修复 stage_reporter 在 total_time 为 0 时的除零崩溃（关联 #102）</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>1bdc585cdf</code></span><span>变更：+4 / −2</span><span>引擎：规则 + AI</span><span>发现：2 条</span><span>行内意见：1 / 候选 1</span></div><h3 style="font-size:15px;margin:18px 0 6px">较低（1）</h3><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/prof/src/common/stage_reporter.py:118</code><span class="origin">AI · llm-review</span></div><div class="f-msg">other_percentage 的三元判断位于 `if other_time &gt; 0` 分支内，而 other_time = total_time - acc_time；当 total_time == 0 时 other_time 必然 &lt;= 0，不会进入该分支，因此 `if total_time &gt; 0 else 0.0` 的零分母防护在此处不可达，属于冗余逻辑，容易让后续维护者误以为该分支存在零分母风险。</div><div class="f-sug">建议：该分支内 total_time 必然大于 0（因为 other_time &gt; 0 且 acc_time &gt;= 0），可直接保留 `other_time / total_time * 100`，或改为断言/注释说明 total_time &gt; 0 的前提；若希望统一风格，可保留但补充注释说明该防护为防御性冗余。</div></div><h3 style="font-size:15px;margin:18px 0 6px">提示（1）</h3><div class="finding info"><div class="f-head"><span class="badge b-gray">提示</span><code>（全局）</code><span class="origin">规则 · missing-tests</span></div><div class="f-msg">本 PR 修改了代码，但未包含测试变更。</div><div class="f-sug">建议：建议补充或更新覆盖改动的测试用例。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=1bdc585cdfec8f34ae315882df66b9445169ab26 --&gt;
+&gt; PR #128 · 提交 `1bdc585c` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+4 / −2，1 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 1 · 提示 1（共 2 条）
+
+**行内意见**：已在 1 处代码行留下行内评论。
+
+规则检视共发现 1 个问题（严重 0、中等 0、较低 0、提示 1）。
+
+**AI 总结**：该 PR 针对 total_time 为 0 时的除零问题增加了防护，改动范围小且与描述一致；但新增的 other_percentage 计算位于 `other_time &gt; 0` 分支内，而 other_time = total_time - acc_time，当 total_time 为 0 时 other_time 不可能大于 0，因此该处防护实际不可达，属于冗余代码，建议清理以保持逻辑清晰。整体风险低。
+
+### 较低（1）
+- `npusim/prof/src/common/stage_reporter.py:118` — other_percentage 的三元判断位于 `if other_time &gt; 0` 分支内，而 other_time = total_time - acc_time；当 total_time == 0 时 other_time 必然 &lt;= 0，不会进入该分支，因此 `if total_time &gt; 0 else 0.0` 的零分母防护在此处不可达，属于冗余逻辑，容易让后续维护者误以为该分支存在零分母风险。  _[AI · llm-review]_
+  - 建议：该分支内 total_time 必然大于 0（因为 other_time &gt; 0 且 acc_time &gt;= 0），可直接保留 `other_time / total_time * 100`，或改为断言/注释说明 total_time &gt; 0 的前提；若希望统一风格，可保留但补充注释说明该防护为防御性冗余。
+
+### 提示（1）
+- （全局） — 本 PR 修改了代码，但未包含测试变更。  _[规则 · missing-tests]_
+  - 建议：建议补充或更新覆盖改动的测试用例。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/128" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#125</span><span class="ttl">docs(zh): 修复 4 处过时/失效文档引用</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>352e57de11</code></span><span>变更：+4 / −4</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=352e57de11d24b26dd470386d311f421508406ce --&gt;
+&gt; PR #125 · 提交 `352e57de` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+4 / −4，4 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次 PR 修正了 4 处文档引用与描述不一致的问题，改动范围小且与描述一致：-g 参数说明与 DEFAULT_FEATURES 对齐、jq 示例文件名符合命名规则、测试用例路径改为实际存在的 test_report.py::ReportTests、悬空章节引用改为有效锚点。未发现实质性问题。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/125" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#122</span><span class="ttl">fix(prof): 零时长与空数据下分析器不再除零崩溃</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>5990bc654e</code></span><span>变更：+192 / −53</span><span>引擎：规则 + AI</span><span>发现：4 条</span><span>行内意见：3 / 候选 3</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（1）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/frontend/tracing/chrome_tracing_aicore_occupancy.py:118</code><span class="origin">AI · llm-review</span></div><div class="f-msg">重构后 `_emit_occupancy_event` 中访问 `seen_tids[pid]`，但 diff 未展示 `seen_tids` 的初始化（原代码在循环前应有 `seen_tids: Dict[int, Set[int]] = {}` 之类）。若 pid 首次出现时 `seen_tids` 中没有该 key，会抛 KeyError；原内联代码同样依赖该初始化，但重构把逻辑移入静态方法后，调用方与被调用方对 `seen_tids` 的契约不再直观，且空表提前返回改变了控制流，需确认初始化仍在 `if not items: return []` 之后、循环之前执行。</div><div class="f-sug">建议：确认 `seen_tids` 在 `get_occupancy_events` 中于循环前初始化；在 `_emit_occupancy_event` 内使用 `seen_tids.setdefault(pid, set())` 再判断 tid，避免对调用方初始化顺序的隐式依赖。</div></div><h3 style="font-size:15px;margin:18px 0 6px">较低（2）</h3><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/prof/src/backend/analyzers/arch_diagram_analyzer.py:106</code><span class="origin">AI · llm-review</span></div><div class="f-msg">乱序区间告警写在循环体内，若输入中存在大量 TickEnd &lt; TickStart 的记录，会逐条打印 warning，可能刷屏并拖慢分析。</div><div class="f-sug">建议：改为累计乱序次数，循环结束后统一打印一次 warning（附带次数），或使用 `log.warning` 的去重/限流机制。</div></div><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/prof/src/backend/analyzers/arch_diagram_analyzer.py:117</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`per_instr_tput` 在 `total_exec_time &lt;= 0` 时返回 0，但 `tput_sum` 与 `cnt` 仍返回真实值，调用方若用 `(tput_sum, cnt, per_instr_tput)` 中的前两项自行计算可能再次除零；语义上「平均吞吐为 0」与「总吞吐非 0」并存可能让上层误判。</div><div class="f-sug">建议：在返回值或文档中明确 `per_instr_tput` 为 0 仅表示无法计算平均吞吐；或考虑在 `total_exec_time &lt;= 0` 时同时将 `tput_sum` 置 0 以保持一致性（需评估上层依赖）。</div></div><h3 style="font-size:15px;margin:18px 0 6px">提示（1）</h3><div class="finding info"><div class="f-head"><span class="badge b-gray">提示</span><code>tests/test_core/test_report/test_prof_zero_guards.py:90</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`test_warp_occupancy_zero_block_duration_returns_zero` 仅断言「不抛异常」，未校验 `_warp_occupancy_metrics` 中记录的 occupancy 是否为 0.0，测试对修复点的覆盖偏弱。</div><div class="f-sug">建议：补充断言，例如检查 `analyzer._warp_occupancy_metrics[-1].warp_occupancy == 0.0`，确保零时长分支确实写入 0 而非其他值。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=5990bc654e1d846d7955b9ae9e220e8a22b939a5 --&gt;
+&gt; PR #122 · 提交 `5990bc65` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+192 / −53，5 个文件
+
+**发现统计**：严重 0 · 中等 1 · 较低 2 · 提示 1（共 4 条）
+
+**行内意见**：已在 3 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：整体方向正确：为 profiler 分析器补充零时长/空数据保护，避免除零与空序列 min/max 崩溃，并新增针对性单测。但 chrome_tracing_aicore_occupancy.py 的改动存在一个真实缺陷：空表提前返回后，`seen_tids` 的初始化位置需要确认；更重要的是 `_emit_occupancy_event` 中 `seen_tids[pid]` 在 pid 首次出现时可能 KeyError（取决于初始化方式），且该重构把原本内联逻辑抽出但未在 diff 中体现 `seen_tids` 的初始化，存在风险。此外 arch_diagram_analyzer 的乱序区间告警在循环内可能刷屏，属可维护性问题。
+
+### 中等（1）
+- `npusim/prof/src/frontend/tracing/chrome_tracing_aicore_occupancy.py:118` — 重构后 `_emit_occupancy_event` 中访问 `seen_tids[pid]`，但 diff 未展示 `seen_tids` 的初始化（原代码在循环前应有 `seen_tids: Dict[int, Set[int]] = {}` 之类）。若 pid 首次出现时 `seen_tids` 中没有该 key，会抛 KeyError；原内联代码同样依赖该初始化，但重构把逻辑移入静态方法后，调用方与被调用方对 `seen_tids` 的契约不再直观，且空表提前返回改变了控制流，需确认初始化仍在 `if not items: return []` 之后、循环之前执行。  _[AI · llm-review]_
+  - 建议：确认 `seen_tids` 在 `get_occupancy_events` 中于循环前初始化；在 `_emit_occupancy_event` 内使用 `seen_tids.setdefault(pid, set())` 再判断 tid，避免对调用方初始化顺序的隐式依赖。
+
+### 较低（2）
+- `npusim/prof/src/backend/analyzers/arch_diagram_analyzer.py:106` — 乱序区间告警写在循环体内，若输入中存在大量 TickEnd &lt; TickStart 的记录，会逐条打印 warning，可能刷屏并拖慢分析。  _[AI · llm-review]_
+  - 建议：改为累计乱序次数，循环结束后统一打印一次 warning（附带次数），或使用 `log.warning` 的去重/限流机制。
+- `npusim/prof/src/backend/analyzers/arch_diagram_analyzer.py:117` — `per_instr_tput` 在 `total_exec_time &lt;= 0` 时返回 0，但 `tput_sum` 与 `cnt` 仍返回真实值，调用方若用 `(tput_sum, cnt, per_instr_tput)` 中的前两项自行计算可能再次除零；语义上「平均吞吐为 0」与「总吞吐非 0」并存可能让上层误判。  _[AI · llm-review]_
+  - 建议：在返回值或文档中明确 `per_instr_tput` 为 0 仅表示无法计算平均吞吐；或考虑在 `total_exec_time &lt;= 0` 时同时将 `tput_sum` 置 0 以保持一致性（需评估上层依赖）。
+
+### 提示（1）
+- `tests/test_core/test_report/test_prof_zero_guards.py:90` — `test_warp_occupancy_zero_block_duration_returns_zero` 仅断言「不抛异常」，未校验 `_warp_occupancy_metrics` 中记录的 occupancy 是否为 0.0，测试对修复点的覆盖偏弱。  _[AI · llm-review]_
+  - 建议：补充断言，例如检查 `analyzer._warp_occupancy_metrics[-1].warp_occupancy == 0.0`，确保零时长分支确实写入 0 而非其他值。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/122" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#121</span><span class="ttl">fix(npu-simulator): 修正 README 无效 br 标签与贡献指南锚点（关联 #118）</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>bed599711a</code></span><span>变更：+2 / −2</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=bed599711afef52ccdd2b6bfb8f460e2c79c1125 --&gt;
+&gt; PR #121 · 提交 `bed59971` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+2 / −2，1 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动仅修复 README 中两处文档问题：将非法的 `&lt;/br&gt;` 改为 `&lt;br&gt;`，并去除标题 emoji 中不可见的 U+FE0F 变体选择符以统一锚点。改动范围小、语义正确，未发现功能或安全风险，建议通过。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/121" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#115</span><span class="ttl">fix: 修复合并 trace 丢弃后续核心时间显示单位</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>5ed18d9fa5</code></span><span>变更：+24 / −6</span><span>引擎：规则 + AI</span><span>发现：2 条</span><span>行内意见：2 / 候选 2</span></div><h3 style="font-size:15px;margin:18px 0 6px">较低（2）</h3><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/core/report/report_trace_merged.py:360</code><span class="origin">AI · llm-review</span></div><div class="f-msg">使用 `display_time_unit is None` 判断仍无法覆盖 dtu 为空字符串的情况：若首个核心的 displayTimeUnit 为 &quot;&quot;，会被锁定为空串，后续核心的有效单位仍被丢弃，与 PR 目标“采用首个实际提供的显示单位”不完全一致。</div><div class="f-sug">建议：改为 `if not display_time_unit:`（或显式判断 `dtu` 为 None 或空串），确保只有真正非空的单位才被锁定；_merge_task_cores 中第 445 行同样处理。</div></div><div class="finding low"><div class="f-head"><span class="badge b-blue">较低</span><code>npusim/core/report/report_trace_merged.py:445</code><span class="origin">AI · llm-review</span></div><div class="f-msg">与 merge_chip 相同，`display_time_unit is None` 无法跳过空字符串单位，首个核心 dtu 为空串时后续核心单位仍被忽略。</div><div class="f-sug">建议：改为 `if not display_time_unit:`，与 merge_chip 保持一致。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=5ed18d9fa5b2b51c92eb37f2e8a517361e376bd7 --&gt;
+&gt; PR #115 · 提交 `5ed18d9f` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+24 / −6，2 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 2 · 提示 0（共 2 条）
+
+**行内意见**：已在 2 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：修复思路正确：将“首个已加载核心”标志改为“首个非空 displayTimeUnit”，可避免首个核心缺失单位时丢弃后续核心的单位。但当前实现仍存在一个边界缺陷：若首个核心的 dtu 为空字符串（而非 None），仍会被当作有效值锁定，后续核心的单位依旧被忽略；建议改为按真值判断。
+
+### 较低（2）
+- `npusim/core/report/report_trace_merged.py:360` — 使用 `display_time_unit is None` 判断仍无法覆盖 dtu 为空字符串的情况：若首个核心的 displayTimeUnit 为 &quot;&quot;，会被锁定为空串，后续核心的有效单位仍被丢弃，与 PR 目标“采用首个实际提供的显示单位”不完全一致。  _[AI · llm-review]_
+  - 建议：改为 `if not display_time_unit:`（或显式判断 `dtu` 为 None 或空串），确保只有真正非空的单位才被锁定；_merge_task_cores 中第 445 行同样处理。
+- `npusim/core/report/report_trace_merged.py:445` — 与 merge_chip 相同，`display_time_unit is None` 无法跳过空字符串单位，首个核心 dtu 为空串时后续核心单位仍被忽略。  _[AI · llm-review]_
+  - 建议：改为 `if not display_time_unit:`，与 merge_chip 保持一致。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/115" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#109</span><span class="ttl">fix: 修复 .npu-rep CSV 导出误过滤合法表和视图名</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>484999ed9c</code></span><span>变更：+15 / −1</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=484999ed9c328d23205183054af33ffb394c2be3 --&gt;
+&gt; PR #109 · 提交 `484999ed` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+15 / −1，2 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：修复思路正确：将 LIKE &#x27;sqlite_%&#x27; 改为 GLOB &#x27;sqlite_*&#x27;，避免下划线通配符误过滤 sqliteCounter、SqliteMetrics 等合法对象，并补充了针对性测试。未发现会导致错误或风险的实质问题。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/109" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details></section><footer><span>由 GitHub Actions 自动生成 · <a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></span><span>同一提交不会重复评论</span></footer>
+</div>
+</body>
+</html>
