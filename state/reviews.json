@@ -182,10 +182,10 @@
           "rules",
           "llm"
         ],
-        "findings_count": 3,
-        "head_sha": "23aef710501d9af341738bde353cdf43086143d6",
-        "inline_posted": 2,
-        "reviewed_at": "2026-12-12T18:57:29+08:00",
+        "findings_count": 1,
+        "head_sha": "e40f0dac85b14a9e16a360c7674c83595f19b900",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-13T17:02:31+08:00",
         "severity": "low"
       },
       "124": {
@@ -237,21 +237,21 @@
           "rules",
           "llm"
         ],
-        "findings_count": 7,
-        "head_sha": "6e0037f39ca6426c45e62491b6dd45a1df8b0cb0",
+        "findings_count": 5,
+        "head_sha": "9dceece6e284432e3195586b1cd3a03e6b9b1262",
         "inline_posted": 3,
-        "reviewed_at": "2026-12-12T18:57:29+08:00",
-        "severity": "medium"
+        "reviewed_at": "2026-12-13T17:02:31+08:00",
+        "severity": "high"
       },
       "130": {
         "engines": [
           "rules",
           "llm"
         ],
-        "findings_count": 5,
-        "head_sha": "69821096db571b097e97afc78466e749e571d1cb",
+        "findings_count": 6,
+        "head_sha": "937ecc7a026ae97b6bdbb0312436a29ea69f680b",
         "inline_posted": 3,
-        "reviewed_at": "2026-12-12T18:57:29+08:00",
+        "reviewed_at": "2026-12-13T17:02:31+08:00",
         "severity": "medium"
       },
       "131": {
@@ -307,6 +307,28 @@
         "head_sha": "8313ecef4450fed0843724334ecd223fc696dbfd",
         "inline_posted": 2,
         "reviewed_at": "2026-12-12T18:57:29+08:00",
+        "severity": "low"
+      },
+      "136": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 2,
+        "head_sha": "05b9c058094d0d3e34ee426229f92fa2c0d592c5",
+        "inline_posted": 2,
+        "reviewed_at": "2026-12-13T17:02:31+08:00",
+        "severity": "medium"
+      },
+      "137": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 1,
+        "head_sha": "b00ff90274f913390cc63aab9a8cf0bf68abba98",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-13T17:02:31+08:00",
         "severity": "low"
       },
       "59": {
