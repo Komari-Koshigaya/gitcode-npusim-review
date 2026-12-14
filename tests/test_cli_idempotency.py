@@ -1,6 +1,9 @@
 """验证“已检视过就跳过、不重复评论”的双层幂等。"""
 
+import pytest
+
 from reviewer.cli import FixtureClient, run_once
+from reviewer.comment import inline_marker
 from reviewer.config import Config, LLMConfig
 from reviewer.state import ReviewState
 from tests.support import (
@@ -331,3 +334,207 @@ def test_draft_pr_is_skipped_by_default(tmp_path):
     assert run["prs"][0]["status"] == "draft_skipped"
     assert run["draft_count"] == 1
     assert client.posted == []
+
+
+def _inline_comment(sha, file="src/a.c", line=3, disc="d1", user="bot", resolved=False, cid=1):
+    return {
+        "id": cid,
+        "discussion_id": disc,
+        "resolved": resolved,
+        "comment_type": "diff_comment",
+        "user": {"login": user},
+        "body": f"自动检视\n{inline_marker(sha, file, line)}",
+    }
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "[WIP] do not review",
+        "(WIP) do not review",
+        "WIP: do not review",
+        "[Draft] do not review",
+    ],
+)
+def test_draft_title_is_skipped_without_draft_flag(tmp_path, title):
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [make_pr(120, SHA_A, title=title, files_payload=_payload_with_secret())],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert run["prs"][0]["status"] == "draft_skipped"
+    assert run["draft_count"] == 1
+    assert client.posted == []
+    assert client.inline == []
+
+
+def test_resolves_inline_comment_on_reply(tmp_path):
+    our = _inline_comment(SHA_A, disc="d1", cid=1)
+    reply = {
+        "id": 2,
+        "discussion_id": "d1",
+        "resolved": False,
+        "comment_type": "diff_comment",
+        "user": {"login": "alice"},
+        "body": "已修复",
+    }
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [make_pr(121, SHA_A, files_payload=_payload_with_secret(), comments=[our, reply])],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert client.resolved == [{"number": 121, "discussion_id": "d1"}]
+    assert run["resolved_total"] == 1
+    assert run["prs"][0]["resolved_count"] == 1
+    assert run["prs"][0]["resolved"][0]["reason"] == "reply"
+
+
+def test_resolves_inline_comment_when_code_changed(tmp_path):
+    old, new = SHA_A, SHA_B
+    our = _inline_comment(old, line=3, disc="d2", cid=1)
+    compare = {
+        "files": [
+            {
+                "filename": "src/a.c",
+                "status": "modified",
+                "patch": "@@ -1,5 +1,5 @@\n-x\n+y",
+            }
+        ]
+    }
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [
+            make_pr(
+                122,
+                new,
+                files_payload=_payload_with_secret(),
+                comments=[our],
+                compares={f"{old}...{new}": compare},
+            )
+        ],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert client.resolved == [{"number": 122, "discussion_id": "d2"}]
+    assert run["resolved_total"] == 1
+    assert run["prs"][0]["resolved"][0]["reason"] == "code-changed"
+
+
+def test_does_not_resolve_when_code_unchanged(tmp_path):
+    old, new = SHA_A, SHA_B
+    our = _inline_comment(old, line=3, disc="d3", cid=1)
+    compare = {
+        "files": [
+            {
+                "filename": "src/a.c",
+                "status": "modified",
+                "patch": "@@ -100,3 +100,3 @@\n-x\n+y",
+            }
+        ]
+    }
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [
+            make_pr(
+                123,
+                new,
+                files_payload=_payload_with_secret(),
+                comments=[our],
+                compares={f"{old}...{new}": compare},
+            )
+        ],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert client.resolved == []
+    assert run["resolved_total"] == 0
+
+
+def test_already_resolved_comment_is_not_resolved_again(tmp_path):
+    our = _inline_comment(SHA_A, disc="d4", resolved=True, cid=1)
+    reply = {
+        "id": 2,
+        "discussion_id": "d4",
+        "resolved": False,
+        "user": {"login": "alice"},
+        "body": "ok",
+    }
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [make_pr(124, SHA_A, files_payload=_payload_with_secret(), comments=[our, reply])],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert client.resolved == []
+    assert run["resolved_total"] == 0
+
+
+def test_draft_pr_does_not_resolve_comments(tmp_path):
+    our = _inline_comment(SHA_A, disc="d5", cid=1)
+    reply = {
+        "id": 2,
+        "discussion_id": "d5",
+        "resolved": False,
+        "user": {"login": "alice"},
+        "body": "ok",
+    }
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [
+            make_pr(
+                125,
+                SHA_A,
+                title="[WIP] draft",
+                files_payload=_payload_with_secret(),
+                comments=[our, reply],
+            )
+        ],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert run["prs"][0]["status"] == "draft_skipped"
+    assert client.resolved == []
+
+
+def test_resolve_can_be_disabled(tmp_path):
+    our = _inline_comment(SHA_A, disc="d6", cid=1)
+    reply = {
+        "id": 2,
+        "discussion_id": "d6",
+        "resolved": False,
+        "user": {"login": "alice"},
+        "body": "ok",
+    }
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [make_pr(126, SHA_A, files_payload=_payload_with_secret(), comments=[our, reply])],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+    config = _config(tmp_path)
+    config.resolve_comments = False
+
+    run = run_once(config, client, state)
+
+    assert client.resolved == []
+    assert run["resolved_total"] == 0

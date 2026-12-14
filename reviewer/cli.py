@@ -5,11 +5,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import traceback
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from . import __version__
 from .comment import (
@@ -26,10 +27,23 @@ from .engine import llm, rules
 from .engine.base import SEVERITY_ORDER, ReviewResult, highest_severity
 from .gitcode import CommandResult, GitcodeClient, GitcodeError
 from .report import now_local, write_reports
+from .resolve import resolve_stale_comments
 from .state import ReviewState
 
 
 # --------------------------------------------------------------------------- helpers
+_DRAFT_TITLE_RE = re.compile(
+    r"^\s*(?:\[wip\]|\(wip\)|\[draft\]|\(draft\)|wip\b|draft\b)", re.IGNORECASE
+)
+
+
+def _is_draft(pr: Dict[str, Any]) -> bool:
+    """草稿 PR：API 的 draft 标志，或标题以 [WIP] / WIP: / [Draft] 等开头。"""
+    if pr.get("draft") is True:
+        return True
+    return bool(_DRAFT_TITLE_RE.match(str(pr.get("title") or "")))
+
+
 def _head_key(pr: Dict[str, Any]) -> str:
     """返回用于幂等判断的提交标识；缺失 sha 时退回 updated_at。"""
     head = pr.get("head") if isinstance(pr.get("head"), dict) else {}
@@ -144,8 +158,10 @@ class FixtureClient:
         self._payloads: Dict[int, Any] = {}
         self._diffs: Dict[int, str] = {}
         self._comments: Dict[int, List[Dict[str, Any]]] = {}
+        self._compares: Dict[Tuple[str, str], Any] = {}
         self.posted: List[Dict[str, Any]] = []
         self.inline: List[Dict[str, Any]] = []
+        self.resolved: List[Dict[str, Any]] = []
         for item in prs:
             if not isinstance(item, dict):
                 continue
@@ -154,6 +170,12 @@ class FixtureClient:
             self._payloads[number] = pr.pop("files_payload", None)
             self._diffs[number] = pr.pop("diff", "") or ""
             self._comments[number] = pr.pop("comments", []) or []
+            compares = pr.pop("compares", None)
+            if isinstance(compares, dict):
+                for compare_key, compare_value in compares.items():
+                    if isinstance(compare_key, str) and "..." in compare_key:
+                        base_sha, head_sha = compare_key.split("...", 1)
+                        self._compares[(base_sha, head_sha)] = compare_value
             self._prs.append(pr)
 
     def list_open_prs(self) -> List[Dict[str, Any]]:
@@ -182,6 +204,16 @@ class FixtureClient:
             {"number": number, "body": body, "path": path, "position": position}
         )
         return CommandResult(ok=True, stdout="(fixture) inline posted", stderr="", returncode=0)
+
+    def resolve_comment(self, number: int, discussion_id: str) -> CommandResult:
+        self.resolved.append({"number": number, "discussion_id": discussion_id})
+        return CommandResult(ok=True, stdout="(fixture) resolved", stderr="", returncode=0)
+
+    def get_compare(self, base_sha: str, head_sha: str) -> Dict[str, Any]:
+        data = self._compares.get((base_sha, head_sha))
+        if not isinstance(data, dict):
+            raise GitcodeError("fixture 未提供 compare 数据")
+        return data
 
 
 # --------------------------------------------------------------------------- main flow
@@ -212,6 +244,7 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
         "skipped_count": 0,
         "report_only_count": 0,
         "inline_total": 0,
+        "resolved_total": 0,
         "failed_count": 0,
         "findings_total": 0,
         "severity_counts": {key: 0 for key in SEVERITY_ORDER},
@@ -224,6 +257,7 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
 
     processed = 0
     llm_budget = config.llm.max_prs if config.llm.enabled else 0
+    compare_cache: Dict[Tuple[str, str], Any] = {}
 
     for pr in prs:
         if not isinstance(pr, dict):
@@ -247,13 +281,15 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
             "findings": [],
             "comment": "",
             "warnings": [],
+            "resolved": [],
+            "resolved_count": 0,
             "error": "",
             "engines": [],
             "additions": int(pr.get("additions") or 0),
             "deletions": int(pr.get("deletions") or 0),
         }
 
-        if pr.get("draft") and not config.include_drafts:
+        if _is_draft(pr) and not config.include_drafts:
             record["status"] = "draft_skipped"
             run["draft_count"] += 1
             run["prs"].append(record)
@@ -268,6 +304,32 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
         processed += 1
         run["considered_count"] += 1
 
+        # 读取已有评论：既用于去重，也用于自动解决旧的行内意见
+        existing_comments: List[Dict[str, Any]] = []
+        try:
+            existing_comments = client.list_comments(number)
+        except Exception:  # noqa: BLE001 - 读取失败不阻断
+            existing_comments = []
+
+        # 自动解决：之前提过行内意见，且（有其他用户回复 或 对应代码在后续提交中被改动）
+        if config.resolve_comments:
+            try:
+                resolved_list, resolve_warnings = resolve_stale_comments(
+                    client,
+                    number,
+                    str(head.get("sha") or ""),
+                    existing_comments,
+                    compare_cache,
+                    dry_run=config.dry_run,
+                )
+            except Exception as exc:  # noqa: BLE001
+                resolved_list, resolve_warnings = [], [f"处理已解决意见失败：{exc}"]
+            if resolved_list:
+                record["resolved"] = resolved_list
+                record["resolved_count"] = len(resolved_list)
+                run["resolved_total"] += len(resolved_list)
+            record["warnings"].extend(resolve_warnings)
+
         # 第一层：同一 head SHA 已检视 -> 跳过
         if not config.force_review and key and state.is_reviewed(config.repo, number, key):
             record["status"] = "unchanged"
@@ -275,13 +337,8 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
             run["prs"].append(record)
             continue
 
-        existing_comments: List[Dict[str, Any]] = []
         # 第二层：已有对应标记的评论 -> 跳过（防状态丢失 / 手动重跑重复）
         if not config.force_review and key:
-            try:
-                existing_comments = client.list_comments(number)
-            except Exception:  # noqa: BLE001 - 读取失败不阻断
-                existing_comments = []
             if contains_marker(existing_comments, key) or contains_inline_sha(
                 existing_comments, key
             ):
@@ -329,7 +386,7 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
         record["risk"] = combined.risk_level
         record["findings"] = [asdict(finding) for finding in combined.findings]
         record["findings_count"] = len(combined.findings)
-        record["warnings"] = combined.warnings
+        record["warnings"] = list(record["warnings"]) + list(combined.warnings)
         run["reviewed_count"] += 1
 
         comment_pr = dict(pr)
@@ -483,6 +540,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="同时提交一条汇总评论（默认只发行内评论，汇总只写报告）",
     )
+    parser.add_argument(
+        "--no-resolve-comments",
+        action="store_true",
+        help="不自动把已修复/有回复的行内意见标记为已解决",
+    )
     parser.add_argument("--include-drafts", action="store_true", help="把草稿 PR 也纳入检视")
     parser.add_argument(
         "--offline-fixture",
@@ -535,11 +597,13 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     print(
         "完成：open={open} reviewed={reviewed} posted={posted} inline={inline} "
-        "skipped={skipped} report_only={report_only} failed={failed} findings={findings}".format(
+        "resolved={resolved} skipped={skipped} report_only={report_only} "
+        "failed={failed} findings={findings}".format(
             open=run["open_pr_count"],
             reviewed=run["reviewed_count"],
             posted=run["posted_count"],
             inline=run["inline_total"],
+            resolved=run["resolved_total"],
             skipped=run["skipped_count"] + run["draft_count"],
             report_only=run["report_only_count"],
             failed=run["failed_count"],

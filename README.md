@@ -41,8 +41,8 @@ GitHub Actions (每天北京时间 05:00)
 1. **状态层**：`state/reviews.json` 记录每个 PR 最近一次检视的 `head_sha`；
    同一 SHA 再次运行时直接标记「无新提交·跳过」，连 diff 都不会拉取。
 2. **评论层**：每次准备评论前，先读取该 PR 已有评论，查找隐藏标记
-   `<!-- npu-review sha=<head_sha> -->`；存在就跳过并回填状态。
-   这样即使 `state/` 丢失、换了 runner 或手动重跑，也不会重复发送。
+   `<!-- npu-review sha=<head_sha> -->` 或行内标记 `<!-- npu-review-inline sha=<head_sha> ... -->`；
+   存在就跳过并回填状态。这样即使 `state/` 丢失、换了 runner 或手动重跑，也不会重复发送。
 
 只有 **PR 产生了新提交（head SHA 变化）** 才会重新检视并发表评论。
 报告里会把「本次已检视」「无新提交·跳过」「已检视过·跳过」「草稿·跳过」「仅报告·未提交」「提交失败」分开标注。
@@ -62,6 +62,17 @@ GitHub Actions (每天北京时间 05:00)
 - `medium` / `high`：更克制，只对较严重问题评论；
 - `info`：info 级提示也评论；
 - `any`：即使没有发现也评论（每个 PR 都留痕）。
+
+### 草稿 PR 与自动解决
+
+- **草稿 PR 跳过**：PR 的 `draft` 标志为真，或标题以 `[WIP]` / `(WIP)` / `WIP:` / `[Draft]` 开头时，
+  直接标记「草稿·跳过」——不拉 diff、不调用 AI、不评论，也不处理其历史评论。
+- **自动解决旧意见**：每次检视 PR 时，会检查我们之前发的行内评论（带 `npu-review-inline sha=…` 标记）：
+  1. 讨论中出现了**其他用户的回复**；或
+  2. 后续提交（`compare <旧SHA>...<新SHA>`）的 patch 改动了**该评论所在行/附近**；
+  则调用 `gitcode pr comment resolve <PR> <discussion_id>` 将其标记为已解决。
+  已解决的评论不会重复处理；报告里会展示「已解决意见」数量与明细（原因：有回复 / 对应代码有改动）。
+  可用 `RESOLVE_COMMENTS=false` / `--no-resolve-comments` 关闭。
 
 ---
 
@@ -162,6 +173,7 @@ python -m pytest -q
 | `--no-inline-comments` | 只发汇总评论，不发代码行内评论 |
 | `--max-inline-comments N` | 每个 PR 最多 N 条行内评论（默认 3） |
 | `--summary-comment` | 额外提交一条汇总评论（默认不发，汇总只写报告） |
+| `--no-resolve-comments` | 不自动把已修复/有回复的行内意见标记为已解决 |
 | `--include-drafts` | 连草稿 PR 一起检视 |
 | `--offline-fixture FILE` | 使用离线夹具运行（自动 dry-run） |
 | `--version` | 打印版本 |
@@ -184,6 +196,7 @@ python -m pytest -q
 | `INLINE_COMMENTS` | `true` | 是否提交代码行内评论 |
 | `MAX_INLINE_COMMENTS` | `3` | 每个 PR 行内评论上限 |
 | `POST_SUMMARY_COMMENT` | `false` | 是否额外提交汇总评论（默认只发行内，汇总只写报告） |
+| `RESOLVE_COMMENTS` | `true` | 是否自动把已修复/有回复的行内意见标记为已解决 |
 | `LLM_API_KEY` | 空 | 配置后启用 AI 检视 |
 | `LLM_BASE_URL` | `https://api.deepseek.com` | OpenAI 风格接口地址 |
 | `LLM_MODEL` | `deepseek-chat` | 模型名 |

@@ -41,6 +41,7 @@ def make_pr(
     comments: Optional[List[Dict[str, Any]]] = None,
     author: str = "alice",
     updated_at: str = "",
+    compares: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     pr: Dict[str, Any] = {
         "number": number,
@@ -62,6 +63,8 @@ def make_pr(
         pr["comments"] = comments
     if updated_at:
         pr["updated_at"] = updated_at
+    if compares is not None:
+        pr["compares"] = compares
     return pr
 
 

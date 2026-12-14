@@ -241,6 +241,34 @@ class GitcodeClient:
             except OSError:
                 pass
 
+    def resolve_comment(self, number: int, discussion_id: str) -> CommandResult:
+        """把某条行内评论讨论标记为已解决。"""
+        return self._run(
+            [
+                "--no-interactive",
+                "pr",
+                "comment",
+                "resolve",
+                str(number),
+                discussion_id,
+                "-R",
+                self.repo,
+            ]
+        )
+
+    def get_compare(self, base_sha: str, head_sha: str) -> dict:
+        """获取 base...head 的 compare 结果（含 files[].patch）。"""
+        endpoint = f"repos/{self.repo}/compare/{base_sha}...{head_sha}"
+        result = self._run(["api", endpoint])
+        if not result.ok:
+            raise GitcodeError(
+                f"比较 {base_sha[:8]}...{head_sha[:8]} 失败：{result.error_summary}"
+            )
+        data = _extract_json(result.stdout)
+        if not isinstance(data, dict):
+            raise GitcodeError("compare 返回格式异常")
+        return data
+
     def version(self) -> str:
         result = self._run(["version"])
         return (result.stdout or result.stderr).strip()

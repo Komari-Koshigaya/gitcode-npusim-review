@@ -219,10 +219,25 @@ def _pr_detail_html(record: Dict[str, Any]) -> str:
             f"<span>行内意见：{_esc(record.get('inline_posted', 0))} / 候选 "
             f"{_esc(record.get('inline_candidates', 0))}</span>"
         )
+    if record.get("resolved_count"):
+        body_parts.append(f"<span>已解决：{_esc(record.get('resolved_count', 0))} 条</span>")
     body_parts.append("</div>")
 
     if record.get("error"):
         body_parts.append(f'<div class="err">{_esc(record["error"])}</div>')
+
+    resolved_items = record.get("resolved") or []
+    if resolved_items:
+        reason_labels = {"reply": "有回复", "code-changed": "对应代码有改动"}
+        items = "".join(
+            f"<li><code>{_esc(item.get('file', ''))}:{_esc(item.get('line', ''))}</code> — "
+            f"{_esc(reason_labels.get(str(item.get('reason')), str(item.get('reason') or '')))}</li>"
+            for item in resolved_items
+        )
+        body_parts.append(
+            f'<div class="notice blue"><strong>已标记为已解决（{len(resolved_items)}）</strong>'
+            f'<ul style="margin:6px 0 0 18px">{items}</ul></div>'
+        )
 
     if findings:
         for severity in ("high", "medium", "low", "info"):
@@ -286,8 +301,10 @@ def render_run(run: Dict[str, Any]) -> str:
         f'<div class="stat"><div class="k">本次检视</div><div class="v">{_esc(run.get("reviewed_count", 0))}</div></div>'
         f'<div class="stat"><div class="k">已提交意见</div><div class="v">{_esc(run.get("posted_count", 0))}</div></div>'
         f'<div class="stat"><div class="k">跳过（无新提交）</div><div class="v">{_esc(run.get("skipped_count", 0))}</div></div>'
+        f'<div class="stat"><div class="k">草稿·跳过</div><div class="v">{_esc(run.get("draft_count", 0))}</div></div>'
         f'<div class="stat"><div class="k">仅报告·未提交</div><div class="v">{_esc(run.get("report_only_count", 0))}</div></div>'
         f'<div class="stat"><div class="k">行内意见</div><div class="v">{_esc(run.get("inline_total", 0))}</div></div>'
+        f'<div class="stat"><div class="k">已解决意见</div><div class="v">{_esc(run.get("resolved_total", 0))}</div></div>'
         f'<div class="stat"><div class="k">失败</div><div class="v">{_esc(run.get("failed_count", 0))}</div></div>'
         f'<div class="stat"><div class="k">发现总数</div><div class="v">{_esc(run.get("findings_total", 0))}</div></div>'
         "</div>"
@@ -336,7 +353,11 @@ def render_run(run: Dict[str, Any]) -> str:
     details = "".join(
         _pr_detail_html(record)
         for record in records
-        if record.get("findings") or record.get("comment") or record.get("error") or record.get("status") == "reviewed"
+        if record.get("findings")
+        or record.get("comment")
+        or record.get("error")
+        or record.get("status") == "reviewed"
+        or record.get("resolved_count")
     )
     details_section = (
         f'<section class="section"><h2>已检视 PR 明细</h2>{details or "<div class=\"empty\">没有新的检视结果。</div>"}</section>'
@@ -379,8 +400,10 @@ def render_index(runs: List[Dict[str, Any]]) -> str:
             counts = run.get("severity_counts") or {}
             summary = (
                 f"检视 {run.get('reviewed_count', 0)} · 提交意见 {run.get('posted_count', 0)} · "
-                f"行内 {run.get('inline_total', 0)} · 仅报告 {run.get('report_only_count', 0)} · "
-                f"跳过 {run.get('skipped_count', 0)} · 失败 {run.get('failed_count', 0)} · "
+                f"行内 {run.get('inline_total', 0)} · 已解决 {run.get('resolved_total', 0)} · "
+                f"仅报告 {run.get('report_only_count', 0)} · "
+                f"跳过 {run.get('skipped_count', 0)} · 草稿 {run.get('draft_count', 0)} · "
+                f"失败 {run.get('failed_count', 0)} · "
                 f"发现 {run.get('findings_total', 0)}"
             )
             badges = ""
@@ -415,8 +438,10 @@ def summary_entry(run: Dict[str, Any]) -> Dict[str, Any]:
         "reviewed_count": run.get("reviewed_count", 0),
         "posted_count": run.get("posted_count", 0),
         "skipped_count": run.get("skipped_count", 0),
+        "draft_count": run.get("draft_count", 0),
         "report_only_count": run.get("report_only_count", 0),
         "inline_total": run.get("inline_total", 0),
+        "resolved_total": run.get("resolved_total", 0),
         "failed_count": run.get("failed_count", 0),
         "findings_total": run.get("findings_total", 0),
         "severity_counts": run.get("severity_counts", {}),
