@@ -1,0 +1,83 @@
+name: Debug Inspect 2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    env:
+      GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect replies and 132
+        run: |
+          pip install gitcode-cli==0.13.0 >/dev/null
+          python - <<'PY'
+          import json, os, re, subprocess, urllib.request
+          repo = "cann/npu-simulator"
+          env = {**os.environ, "GC_TOKEN": os.environ["GITCODE_TOKEN"], "CI": "true", "GC_NO_UPDATE_CHECK": "1"}
+          def run(args):
+              r = subprocess.run(["gitcode", *args], capture_output=True, text=True, env=env)
+              return r.returncode, r.stdout, r.stderr
+          def comments(num):
+              rc, out, err = run(["pr", "comments", str(num), "-R", repo, "--json"])
+              if rc != 0:
+                  return []
+              try:
+                  return json.loads(out)
+              except Exception:
+                  return []
+          # PR 132 comments
+          cs = comments(132)
+          print("PR132 comments:", len(cs))
+          for c in cs:
+              print(json.dumps({
+                  "id": c.get("id"), "discussion_id": c.get("discussion_id"),
+                  "type": c.get("comment_type"), "resolved": c.get("resolved"),
+                  "file": c.get("diff_file"), "pos": c.get("diff_position"),
+                  "user": (c.get("user") or {}).get("login"),
+                  "body": str(c.get("body") or "").replace("\n", " ")[:90],
+                  "keys": sorted(c.keys()),
+              }, ensure_ascii=False))
+          # scan open PRs for discussions with replies / full marker
+          rc, out, err = run(["pr", "list", "-R", repo, "--state", "open", "--paginate", "--per-page", "100", "--json"])
+          prs = json.loads(out) if rc == 0 else []
+          reply_found = 0
+          marker_printed = False
+          for p in prs:
+              num = p["number"]
+              cs = comments(num)
+              by_disc = {}
+              for c in cs:
+                  by_disc.setdefault(c.get("discussion_id") or "", []).append(c)
+              for disc, group in by_disc.items():
+                  if len(group) > 1 and any("npu-review-inline" in str(c.get("body", "")) for c in group):
+                      reply_found += 1
+                      print("=== REPLY PR", num, "disc", disc, "group", len(group), "===")
+                      for c in group:
+                          print(json.dumps({
+                              "id": c.get("id"), "type": c.get("comment_type"),
+                              "resolved": c.get("resolved"),
+                              "file": c.get("diff_file"), "pos": c.get("diff_position"),
+                              "user": (c.get("user") or {}).get("login"),
+                              "created": c.get("created_at"),
+                              "body": str(c.get("body") or "").replace("\n", " ")[:80],
+                          }, ensure_ascii=False))
+              if not marker_printed:
+                  for c in cs:
+                      body = str(c.get("body") or "")
+                      if "npu-review-inline" in body:
+                          marker_printed = True
+                          m = re.search(r"<!--[^>]*npu-review-inline[^>]*-->", body)
+                          print("=== SAMPLE MARKER PR", num, "head", (p.get("head") or {}).get("sha"), "===")
+                          print("marker:", m.group(0) if m else "(none)")
+                          print("body tail:", body[-200:])
+                          break
+          print("discussions with replies:", reply_found)
+          PY
