@@ -9,7 +9,7 @@ on:
       dry_run:
         description: "只生成报告，不向 GitCode 提交评论"
         type: boolean
-        default: true
+        default: false
       force_review:
         description: "忽略去重状态强制重新检视（仍遵守严重度阈值）"
         type: boolean
@@ -38,6 +38,8 @@ jobs:
       LLM_BASE_URL: "${{ vars.LLM_BASE_URL || 'https://api.deepseek.com' }}"
       LLM_MODEL: "${{ vars.LLM_MODEL || 'deepseek-chat' }}"
       DRY_RUN: ${{ inputs.dry_run }}
+      # 官方 skill 文件下载目录（可选；缺失时使用内置检视准则）
+      CANN_SKILLS_DIR: "skills"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,6 +56,37 @@ jobs:
           python -m pip install --upgrade pip
           pip install gitcode-cli==0.13.0
           gitcode version
+
+      - name: Fetch CANN official skills
+        run: |
+          python - <<'PY'
+          import base64, json, os, subprocess
+          from pathlib import Path
+          repo = "cann/cannbot-skills"
+          ref = "6f34debffc2da57359271944a2e7fc723b6975c8"
+          files = [
+              "ops/ops-simulator/SKILL.md",
+              "ops/ascendc-code-review/core/methodology.md",
+              "community/ops/catlass-python-code-review/SKILL.md",
+          ]
+          env = {**os.environ, "CI": "true", "GC_NO_UPDATE_CHECK": "1"}
+          for rel in files:
+              ep = f"repos/{repo}/contents/{rel.replace('/', '%2F')}?ref={ref}"
+              r = subprocess.run(["gitcode", "api", ep], capture_output=True, text=True, env=env)
+              if r.returncode != 0:
+                  print("skip (fetch failed):", rel, (r.stderr or r.stdout or "")[:150])
+                  continue
+              try:
+                  data = json.loads(r.stdout)
+                  content = base64.b64decode(data.get("content") or "").decode("utf-8", "replace")
+              except Exception as exc:
+                  print("skip (parse failed):", rel, exc)
+                  continue
+              target = Path("skills") / rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_text(content, encoding="utf-8")
+              print("fetched", rel, len(content))
+          PY
 
       - name: Run reviewer
         run: python -m reviewer --repo "$GITCODE_REPO" ${{ inputs.force_review && '--force-review' || '' }}

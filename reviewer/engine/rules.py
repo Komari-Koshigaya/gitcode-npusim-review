@@ -149,7 +149,7 @@ def review(diff: DiffData, config: Config) -> ReviewResult:
                 "建议至少记录日志或返回明确错误。",
             )
 
-        if not generated and _DEBUG_PRINT.search(text):
+        if not generated and not is_doc and _DEBUG_PRINT.search(text):
             add(
                 "debug-print",
                 "low",

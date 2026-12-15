@@ -66,8 +66,8 @@ class Config:
     long_line_chars: int = 200
     max_findings_in_comment: int = 30
     # 只有最高严重度达到该阈值时才提交评论；"any" 表示即使无发现也提交。
-    # 默认 low：info 级提示（例如"建议补充测试"）只记录到报告，不评论。
-    min_severity_to_post: str = "low"
+    # 默认 medium：只提中等/严重的高价值问题，低风险（low/info）只记录不评论。
+    min_severity_to_post: str = "medium"
     inline_comments: bool = True
     max_inline_comments: int = 3
     # 默认不提交汇总评论：完整报告只写本地 HTML，GitCode 上只发行内意见。
@@ -75,7 +75,9 @@ class Config:
     # 自动把已修复（对应代码有改动）或有回复的行内意见标记为已解决。
     resolve_comments: bool = True
     # 单个 PR 最多保留的检视评论总数；达到后直接跳过检视、仅记录。
-    max_comments_per_pr: int = 6
+    max_comments_per_pr: int = 3
+    # 一个 PR 只检视一次：已经检视过（任意提交）后续运行直接跳过，仍保留自动解决。
+    review_once_per_pr: bool = True
     llm: LLMConfig = field(default_factory=LLMConfig)
 
     @property
@@ -93,9 +95,9 @@ class Config:
         repo = (opt("repo", "") or _env_str("GITCODE_REPO", DEFAULT_REPO)).strip()
         report_dir = Path(opt("report_dir", "") or _env_str("REPORT_DIR", "report"))
         state_file = Path(opt("state_file", "") or _env_str("STATE_FILE", "state/reviews.json"))
-        min_severity = (opt("min_severity", "") or _env_str("MIN_SEVERITY_TO_POST", "low")).strip().lower()
+        min_severity = (opt("min_severity", "") or _env_str("MIN_SEVERITY_TO_POST", "medium")).strip().lower()
         if min_severity not in {"any", "high", "medium", "low", "info"}:
-            min_severity = "low"
+            min_severity = "medium"
 
         inline_comments = _env_bool("INLINE_COMMENTS", True)
         if opt("no_inline_comments", False):
@@ -106,10 +108,13 @@ class Config:
         if opt("no_resolve_comments", False):
             resolve_comments = False
         max_comments_per_pr = int(
-            opt("max_comments_per_pr", 0) or _env_int("MAX_COMMENTS_PER_PR", 6)
+            opt("max_comments_per_pr", 0) or _env_int("MAX_COMMENTS_PER_PR", 3)
         )
         if max_comments_per_pr <= 0:
-            max_comments_per_pr = 6
+            max_comments_per_pr = 3
+        review_once_per_pr = _env_bool("REVIEW_ONCE_PER_PR", True)
+        if opt("review_every_commit", False):
+            review_once_per_pr = False
 
         return cls(
             repo=repo,
@@ -129,6 +134,7 @@ class Config:
             summary_comment=summary_comment,
             resolve_comments=resolve_comments,
             max_comments_per_pr=max_comments_per_pr,
+            review_once_per_pr=review_once_per_pr,
             llm=LLMConfig(
                 api_key=_env_str("LLM_API_KEY", ""),
                 base_url=_env_str("LLM_BASE_URL", DEFAULT_LLM_BASE_URL),

@@ -8,8 +8,9 @@
 
 - 🕘 每天北京时间 **凌晨 05:00** 自动运行（也可在 Actions 页手动触发）
 - 🤖 规则检视始终运行；配置 LLM 密钥后叠加 AI 检视
-- 🔁 **双层去重**：同一提交永不重复评论，即使状态丢失或手动重跑
-- 💬 **行内评论**：GitCode 上只把 low/medium/high 的问题挂到对应代码行；完整汇总只写入 HTML 报告，不发汇总评论
+- 🔁 **一个 PR 只检视一次**：已检视过的 PR 后续自动跳过（仍保留已修复/有回复意见的自动解决）
+- 💬 **只提有价值的行内意见**：只对 medium/high 问题挂到代码行，单 PR 最多 3 条；low/info 只记录不评论；汇总只写 HTML 报告
+- 🏛 **CANN 官方 skill**：检视提示词接入 [cannbot-skills](https://gitcode.com/cann/cannbot-skills) 的检视方法论与 npusim 业务知识
 - 📅 报告按日期归档在 `report/`，GitHub Pages 自动发布
 - 🧪 纯标准库 + 完整单元测试，无需额外运行时依赖
 
@@ -21,46 +22,52 @@
 GitHub Actions (每天北京时间 05:00)
    │
    ├─ pip install gitcode-cli==0.13.0      # 官方 GitCode CLI（提供 gitcode / gc）
+   ├─ 拉取 CANN 官方 skill（cannbot-skills）→ 注入 LLM 检视提示词
    ├─ gitcode pr list --state open --json  # 拉取所有 open PR
    │
    ├─ 对每个 PR：
-   │    ├─ 第一层去重：state/reviews.json 中同 head SHA → 跳过
-   │    ├─ 第二层去重：PR 评论里已有对应标记 → 跳过
+   │    ├─ 草稿（draft 或 [WIP] 标题）→ 跳过
+   │    ├─ 自动解决：旧行内意见有回复或对应代码有改动 → pr comment resolve
+   │    ├─ 评论已达上限 / 已检视过 → 跳过（仅记录）
    │    ├─ gitcode api .../pulls/<n>/files.json → 结构化 diff（含行号）
-   │    ├─ 规则检视 +（可选）LLM 检视
-   │    └─ gitcode pr review <n> --comment-file <md>  # 提交检视评论
+   │    ├─ 规则 + LLM 检视（只保留 high/medium、置信度 ≥ 70）
+   │    └─ 只发行内评论（单 PR ≤ 3 条、仅 high/medium）
    │
    ├─ 生成 report/YYYY-MM-DD.html + report/index.html
    └─ 提交 report/ 与 state/ 回 main → GitHub Pages 自动重建
 ```
 
-## 双层去重（重点）
+## 去重与「一个 PR 只检视一次」
 
-无人值守的任务最怕重复刷评论。本项目用两层机制保证「**已经检视过就跳过**」：
+默认每个 PR **只检视一次**，之后自动跳过，避免反复刷评论：
 
-1. **状态层**：`state/reviews.json` 记录每个 PR 最近一次检视的 `head_sha`；
-   同一 SHA 再次运行时直接标记「无新提交·跳过」，连 diff 都不会拉取。
-2. **评论层**：每次准备评论前，先读取该 PR 已有评论，查找隐藏标记
-   `<!-- npu-review sha=<head_sha> -->` 或行内标记 `<!-- npu-review-inline sha=<head_sha> ... -->`；
-   存在就跳过并回填状态。这样即使 `state/` 丢失、换了 runner 或手动重跑，也不会重复发送。
+- `state/reviews.json` 记录已检视过的 PR（含只记录不评论的 PR）；后续运行直接跳过；
+- 评论里已有我们的标记（`npu-review-inline sha=…` / `npu-review sha=…`）也视为已检视并回填状态，
+  即使 `state/` 丢失或手动重跑也不会重复；
+- 跳过 PR 时**仍会执行自动解决**（有回复 / 对应代码改动 → 标记已解决）；
+- 需要恢复「新提交也重新检视」时设 `REVIEW_ONCE_PER_PR=false` 或 `--review-every-commit`；`--force-review` 可强制重检。
 
-只有 **PR 产生了新提交（head SHA 变化）** 才会重新检视并发表评论。
-报告里会把「本次已检视」「无新提交·跳过」「已检视过·跳过」「草稿·跳过」「仅报告·未提交」「提交失败」分开标注。
+报告里会把「本次已检视」「无新提交·跳过」「已检视过·跳过」「草稿·跳过」「评论已达上限·跳过」「仅报告·未提交」「提交失败」分开标注。
 
-### 提交策略（避免无意义评论）
+### 提交策略（只提高价值意见）
 
-默认只有出现 **`low` 及以上**（较低 / 中等 / 严重）的**实质问题**时才提交评论；
-`info` 级提示（例如“建议补充测试”）以及零发现的 PR **只写入报告、不评论**，
-也不落去重状态（下次仍可重新评估）。
+默认只对 **`medium` 及以上** 的实质问题提交评论；`low` / `info`（如调试输出、格式、待办、
+补测试提示等低风险提示）以及零发现的 PR **只写入报告、不评论**。
 
-并且在 GitCode 上默认**只提交行内评论**（挂在具体代码行），完整的“自动代码检视报告”汇总只保留在
+在 GitCode 上默认**只提交行内评论**（挂在具体代码行），完整的“自动代码检视报告”汇总只保留在
 本地 / GitHub Pages 报告里，不单独发汇总评论。需要汇总评论时设 `POST_SUMMARY_COMMENT=1` 或 `--summary-comment`。
+
+LLM 检视遵循 CANN 官方 skill 的证据/置信度方法论，并做了硬过滤：
+- 只保留 `high` / `medium` 级别发现；`low` / `info` 直接丢弃；
+- 置信度 `< 70` 的发现丢弃（输出字段 `confidence: 0-100`）；
+- `category` 为 `style` / `documentation` 的发现丢弃；不报告纯格式/命名/注释/文档/PR 描述/测试覆盖率类意见；
+- 提示词要求只对 diff 中可见代码报告问题，不因 diff 未展示导入/定义就臆测「缺失」。
 
 可用 `MIN_SEVERITY_TO_POST` / `--min-severity` 调整提交阈值：
 
-- `low`（默认）：只有 low/medium/high 的发现才评论；
-- `medium` / `high`：更克制，只对较严重问题评论；
-- `info`：info 级提示也评论；
+- `medium`（默认）：只有 medium/high 的发现才评论；
+- `high`：只对严重问题评论；
+- `low` / `info`：更宽松（包含低风险/提示）；
 - `any`：即使没有发现也评论（每个 PR 都留痕）。
 
 ### 草稿 PR 与自动解决
@@ -73,9 +80,21 @@ GitHub Actions (每天北京时间 05:00)
   则调用 `gitcode pr comment resolve <PR> <discussion_id>` 将其标记为已解决。
   已解决的评论不会重复处理；报告里会展示「已解决意见」数量与明细（原因：有回复 / 对应代码有改动）。
   可用 `RESOLVE_COMMENTS=false` / `--no-resolve-comments` 关闭。
-- **单 PR 评论上限**：每个 PR 最多保留 `MAX_COMMENTS_PER_PR`（默认 **6**）条我们的检视评论。
-  若该 PR 已有 ≥ 6 条，直接标记「评论已达上限·跳过」——不拉 diff、不调 AI、不发新评论，
-  仅在报告记录（已有意见的自动解决仍会执行）；未达上限时只发到剩余额度（例如已有 5 条则本次最多再发 1 条）。
+- **单 PR 评论上限**：每个 PR 最多保留 `MAX_COMMENTS_PER_PR`（默认 **3**）条我们的检视评论。
+  若该 PR 已有 ≥ 3 条，直接标记「评论已达上限·跳过」——不拉 diff、不调 AI、不发新评论，
+  仅在报告记录（已有意见的自动解决仍会执行）；未达上限时只发到剩余额度。
+
+### CANN 官方 skill 集成
+
+检视提示词由 [`cann/cannbot-skills`](https://gitcode.com/cann/cannbot-skills)（固定 commit
+`6f34debffc2da57359271944a2e7fc723b6975c8`）的相关官方 skill 节选 + 内置准则组合而成：
+
+- `ops/ascendc-code-review/core/methodology.md` — 证据/假设检验、置信度分级（≥70 才报，避免臆测）；
+- `ops/ops-simulator/SKILL.md` — `npusim record/report`、`summary.json`、性能分析等业务背景；
+- `community/ops/catlass-python-code-review/SKILL.md` — Python 质量检查要点（调试残留、死代码、资源与确定性节选）。
+
+工作流在运行前通过 GitCode API 把上述文件下载到 `skills/`（不入库），`reviewer/skills.py` 负责组合提示词；
+下载失败时自动退回内置检视准则。
 
 ---
 
@@ -172,12 +191,13 @@ python -m pytest -q
 | `--dry-run` | 只生成报告，不提交评论 |
 | `--force-review` | 忽略去重，强制重新检视并评论（人工兜底） |
 | `--max-prs N` | 本次最多处理 N 个 PR（0 使用默认值） |
-| `--min-severity LEVEL` | 达到该严重度才提交评论：`any/high/medium/low/info`，默认 `low` |
-| `--no-inline-comments` | 只发汇总评论，不发代码行内评论 |
-| `--max-inline-comments N` | 每个 PR 最多 N 条行内评论（默认 3） |
+| `--min-severity LEVEL` | 达到该严重度才提交评论：`any/high/medium/low/info`，默认 `medium` |
+| `--no-inline-comments` | 不提交代码行内评论（汇总仍需 `--summary-comment` 才发） |
+| `--max-inline-comments N` | 每次每个 PR 最多 N 条行内评论（默认 3） |
 | `--summary-comment` | 额外提交一条汇总评论（默认不发，汇总只写报告） |
 | `--no-resolve-comments` | 不自动把已修复/有回复的行内意见标记为已解决 |
-| `--max-comments-per-pr N` | 单个 PR 最多保留 N 条检视评论（默认 6；达到后跳过检视、仅记录） |
+| `--max-comments-per-pr N` | 单个 PR 最多保留 N 条检视评论（默认 3；达到后跳过检视、仅记录） |
+| `--review-every-commit` | 关闭「一个 PR 只检视一次」，新提交仍会重新检视 |
 | `--include-drafts` | 连草稿 PR 一起检视 |
 | `--offline-fixture FILE` | 使用离线夹具运行（自动 dry-run） |
 | `--version` | 打印版本 |
@@ -196,12 +216,14 @@ python -m pytest -q
 | `LARGE_FILE_LINES` | `800` | 单文件改动行数告警阈值 |
 | `LONG_LINE_CHARS` | `200` | 新增行长度告警阈值 |
 | `MAX_FINDINGS_IN_COMMENT` | `30` | 单条评论最多展开的发现数 |
-| `MIN_SEVERITY_TO_POST` | `low` | 最高严重度达到该级别才提交评论（`info` 级只记录；`any` 表示总是提交） |
+| `MIN_SEVERITY_TO_POST` | `medium` | 最高严重度达到该级别才提交评论（`low`/`info` 只记录；`any` 表示总是提交） |
 | `INLINE_COMMENTS` | `true` | 是否提交代码行内评论 |
-| `MAX_INLINE_COMMENTS` | `3` | 每个 PR 行内评论上限 |
+| `MAX_INLINE_COMMENTS` | `3` | 每次每个 PR 行内评论上限 |
 | `POST_SUMMARY_COMMENT` | `false` | 是否额外提交汇总评论（默认只发行内，汇总只写报告） |
 | `RESOLVE_COMMENTS` | `true` | 是否自动把已修复/有回复的行内意见标记为已解决 |
-| `MAX_COMMENTS_PER_PR` | `6` | 单个 PR 最多保留的检视评论总数；达到后跳过检视仅记录 |
+| `MAX_COMMENTS_PER_PR` | `3` | 单个 PR 最多保留的检视评论总数；达到后跳过检视仅记录 |
+| `REVIEW_ONCE_PER_PR` | `true` | 一个 PR 只检视一次；已检视过的后续跳过（仍自动解决旧意见） |
+| `CANN_SKILLS_DIR` | `skills` | 官方 CANN skill 文件目录（工作流运行时下载；缺失则用内置准则） |
 | `LLM_API_KEY` | 空 | 配置后启用 AI 检视 |
 | `LLM_BASE_URL` | `https://api.deepseek.com` | OpenAI 风格接口地址 |
 | `LLM_MODEL` | `deepseek-chat` | 模型名 |

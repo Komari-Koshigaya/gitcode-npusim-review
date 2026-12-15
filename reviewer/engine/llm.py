@@ -13,24 +13,23 @@ from typing import Any, Dict, List, Optional
 
 from ..config import Config, LLMConfig
 from ..diffparser import DiffData, render_for_llm
+from ..skills import build_review_guide
 from .base import Finding, ReviewResult, SEVERITY_ORDER, highest_severity
 
-SYSTEM_PROMPT = (
-    "你是一名资深代码评审专家，负责评审 GitCode 仓库 cann/npu-simulator 的 Pull Request。"
-    "请只基于给定的 diff 找出真实、可操作、与改动直接相关的问题，避免臆测、"
-    "避免纯风格挑剔、避免重复罗列同一问题。"
-    "只输出一个 JSON 对象，不要输出 Markdown 代码块或任何额外文字。JSON 结构："
-    '{"summary":"面向作者的简要总结（中文）",'
-    '"risk_level":"high|medium|low",'
-    '"findings":[{"severity":"high|medium|low|info",'
-    '"file":"相对路径","line":123,'
-    '"issue":"问题描述（中文）",'
-    '"suggestion":"修改建议（中文）"}]}'
-    "。severity 使用规则：会导致错误/安全/数据损坏=high；明显缺陷或风险=medium；"
-    "可维护性建议=low；提示=info。若没有实质问题，findings 返回空数组，summary 说明通过。"
-)
-
 _JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
+
+
+def _system_prompt() -> str:
+    """内置检视准则 + CANN 官方 skill 节选（若已下载到 skills/）。"""
+    return build_review_guide()
+
+
+def _normalize_confidence(value: Any) -> int:
+    try:
+        number = int(float(value))
+    except (TypeError, ValueError):
+        return 70
+    return max(0, min(100, number))
 
 
 def _truncate(text: str, limit: int) -> str:
@@ -64,7 +63,7 @@ def _chat(cfg: LLMConfig, user_prompt: str) -> str:
     payload = {
         "model": cfg.model,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": _system_prompt()},
             {"role": "user", "content": user_prompt},
         ],
         "temperature": 0.2,
@@ -172,6 +171,14 @@ def review(diff: DiffData, pr: dict, config: Config) -> ReviewResult:
         for item in raw_findings[:40]:
             if not isinstance(item, dict):
                 continue
+            severity = _normalize_severity(item.get("severity"))
+            if severity not in {"high", "medium"}:
+                continue
+            if _normalize_confidence(item.get("confidence")) < 70:
+                continue
+            category = str(item.get("category") or "").strip().lower()
+            if category in {"style", "documentation"}:
+                continue
             file = str(item.get("file") or "").strip()
             issue = str(item.get("issue") or item.get("message") or "").strip()
             if not issue:
@@ -184,7 +191,7 @@ def review(diff: DiffData, pr: dict, config: Config) -> ReviewResult:
             findings.append(
                 Finding(
                     rule="llm-review",
-                    severity=_normalize_severity(item.get("severity")),
+                    severity=severity,
                     file=file,
                     line=line,
                     message=issue,

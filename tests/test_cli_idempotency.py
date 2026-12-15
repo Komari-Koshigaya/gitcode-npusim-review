@@ -18,7 +18,7 @@ from tests.support import (
 )
 
 
-def _config(tmp_path, dry_run=False, min_severity="low"):
+def _config(tmp_path, dry_run=False, min_severity="medium"):
     return Config(
         repo=REPO,
         report_dir=tmp_path,
@@ -100,7 +100,7 @@ def test_fresh_pr_posts_inline_once_then_skips_on_rerun(tmp_path):
     assert second["posted_count"] == 0
 
 
-def test_new_sha_on_same_pr_is_reviewed_again(tmp_path):
+def test_review_once_skips_new_sha_by_default(tmp_path):
     state = ReviewState(tmp_path / "state.json")
     state.mark(REPO, 104, SHA_C)
     fixture = write_fixture(
@@ -110,6 +110,24 @@ def test_new_sha_on_same_pr_is_reviewed_again(tmp_path):
     client = FixtureClient(fixture)
 
     run = run_once(_config(tmp_path), client, state)
+
+    assert run["prs"][0]["status"] == "skipped_existing"
+    assert client.inline == []
+    assert client.posted == []
+
+
+def test_review_every_commit_reviews_new_sha(tmp_path):
+    state = ReviewState(tmp_path / "state.json")
+    state.mark(REPO, 104, SHA_C)
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [make_pr(104, SHA_D, files_payload=_payload_with_secret())],
+    )
+    client = FixtureClient(fixture)
+    config = _config(tmp_path)
+    config.review_once_per_pr = False
+
+    run = run_once(config, client, state)
 
     assert run["prs"][0]["status"] == "reviewed"
     assert len(client.inline) == 1
@@ -168,7 +186,7 @@ def test_docs_only_pr_is_report_only(tmp_path):
     assert run["prs"][0]["status"] == "report_only"
     assert run["report_only_count"] == 1
     assert client.posted == []
-    assert state.get(REPO, 108) is None
+    assert state.get(REPO, 108) is not None  # 只检视一次：仅记录也要落状态
 
 
 def test_info_only_report_only_by_default(tmp_path):
@@ -180,12 +198,12 @@ def test_info_only_report_only_by_default(tmp_path):
     state = ReviewState(tmp_path / "state.json")
     client = FixtureClient(fixture)
 
-    run = run_once(_config(tmp_path), client, state)  # 默认 min_severity=low：info 不评论
+    run = run_once(_config(tmp_path), client, state)  # 默认 min_severity=medium：info 不评论
 
     assert run["prs"][0]["status"] == "report_only"
     assert run["report_only_count"] == 1
     assert client.posted == []
-    assert state.get(REPO, 109) is None
+    assert state.get(REPO, 109) is not None
 
 
 def test_info_only_summary_posted_when_enabled(tmp_path):
@@ -205,7 +223,14 @@ def test_info_only_summary_posted_when_enabled(tmp_path):
     assert len(client.posted) == 1  # 汇总评论（info 全局发现无行内位置）
 
 
-def test_low_finding_posts_inline_by_default(tmp_path):
+def _medium_payload():
+    return make_payload(
+        [{"type": "new", "new_line": 7, "line_content": "except: pass"}],
+        path="src/a.c",
+    )
+
+
+def test_low_finding_is_report_only_by_default(tmp_path):
     payload = make_payload(
         [{"type": "new", "new_line": 1, "line_content": 'printf("debug");'}],
         path="src/a.c",
@@ -214,19 +239,33 @@ def test_low_finding_posts_inline_by_default(tmp_path):
     state = ReviewState(tmp_path / "state.json")
     client = FixtureClient(fixture)
 
-    run = run_once(_config(tmp_path), client, state)  # low（debug-print）应发行内
+    run = run_once(_config(tmp_path), client, state)  # 默认 medium：low 不评论
+
+    assert run["prs"][0]["status"] == "report_only"
+    assert client.inline == []
+    assert client.posted == []
+
+
+def test_low_finding_posts_when_threshold_low(tmp_path):
+    payload = make_payload(
+        [{"type": "new", "new_line": 1, "line_content": 'printf("debug");'}],
+        path="src/a.c",
+    )
+    fixture = write_fixture(tmp_path / "f.json", [make_pr(111, SHA_A, files_payload=payload)])
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path, min_severity="low"), client, state)
 
     assert run["prs"][0]["status"] == "reviewed"
     assert len(client.inline) == 1
     assert client.posted == []
 
 
-def test_low_finding_posts_inline_comment(tmp_path):
-    payload = make_payload(
-        [{"type": "new", "new_line": 7, "line_content": 'printf("debug");'}],
-        path="src/a.c",
+def test_medium_finding_posts_inline_comment(tmp_path):
+    fixture = write_fixture(
+        tmp_path / "f.json", [make_pr(112, SHA_A, files_payload=_medium_payload())]
     )
-    fixture = write_fixture(tmp_path / "f.json", [make_pr(112, SHA_A, files_payload=payload)])
     state = ReviewState(tmp_path / "state.json")
     client = FixtureClient(fixture)
 
@@ -243,11 +282,9 @@ def test_low_finding_posts_inline_comment(tmp_path):
 
 
 def test_inline_disabled_and_summary_off_is_report_only(tmp_path):
-    payload = make_payload(
-        [{"type": "new", "new_line": 7, "line_content": 'printf("debug");'}],
-        path="src/a.c",
+    fixture = write_fixture(
+        tmp_path / "f.json", [make_pr(113, SHA_A, files_payload=_medium_payload())]
     )
-    fixture = write_fixture(tmp_path / "f.json", [make_pr(113, SHA_A, files_payload=payload)])
     state = ReviewState(tmp_path / "state.json")
     client = FixtureClient(fixture)
     config = _config(tmp_path)
@@ -262,11 +299,9 @@ def test_inline_disabled_and_summary_off_is_report_only(tmp_path):
 
 
 def test_summary_comment_enabled_posts_summary(tmp_path):
-    payload = make_payload(
-        [{"type": "new", "new_line": 7, "line_content": 'printf("debug");'}],
-        path="src/a.c",
+    fixture = write_fixture(
+        tmp_path / "f.json", [make_pr(116, SHA_A, files_payload=_medium_payload())]
     )
-    fixture = write_fixture(tmp_path / "f.json", [make_pr(116, SHA_A, files_payload=payload)])
     state = ReviewState(tmp_path / "state.json")
     client = FixtureClient(fixture)
     config = _config(tmp_path)
@@ -548,7 +583,7 @@ def _existing_inline_comments(count, sha=SHA_C):
 
 
 def test_pr_at_comment_limit_is_skipped(tmp_path):
-    comments = _existing_inline_comments(6, sha=SHA_C)
+    comments = _existing_inline_comments(3, sha=SHA_C)
     fixture = write_fixture(
         tmp_path / "f.json",
         [
@@ -574,7 +609,7 @@ def test_pr_at_comment_limit_is_skipped(tmp_path):
 
 
 def test_new_comments_limited_to_remaining_budget(tmp_path):
-    comments = _existing_inline_comments(5, sha=SHA_C)
+    comments = _existing_inline_comments(2, sha=SHA_C)
     payload = make_payload(
         [
             {"type": "new", "new_line": 2, "line_content": 'password = "hunter2secret";'},
@@ -597,11 +632,13 @@ def test_new_comments_limited_to_remaining_budget(tmp_path):
     )
     state = ReviewState(tmp_path / "state.json")
     client = FixtureClient(fixture)
+    config = _config(tmp_path)
+    config.review_once_per_pr = False  # 允许已有评论的 PR 继续检视以测试额度
 
-    run = run_once(_config(tmp_path), client, state)
+    run = run_once(config, client, state)
 
     assert run["prs"][0]["status"] == "reviewed"
-    assert len(client.inline) == 1  # 6 - 5 = 剩余 1 条额度
+    assert len(client.inline) == 1  # 3 - 2 = 剩余 1 条额度
     assert run["inline_total"] == 1
 
 
@@ -631,7 +668,7 @@ def test_comment_limit_can_be_configured(tmp_path):
 
 
 def test_comment_limit_still_resolves_replies(tmp_path):
-    comments = _existing_inline_comments(6, sha=SHA_A)
+    comments = _existing_inline_comments(3, sha=SHA_A)
     comments.append(
         {
             "id": 99,
@@ -654,3 +691,39 @@ def test_comment_limit_still_resolves_replies(tmp_path):
     assert client.resolved == [{"number": 133, "discussion_id": "disc0"}]
     assert run["resolved_total"] == 1
     assert client.inline == []
+
+
+def test_review_once_skips_pr_with_existing_comments_and_no_state(tmp_path):
+    our = _inline_comment(SHA_A, disc="d7", cid=1)
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [make_pr(134, SHA_A, files_payload=_payload_with_secret(), comments=[our])],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert run["prs"][0]["status"] == "skipped_existing"
+    assert client.inline == []
+    assert state.has_reviewed(REPO, 134) is True  # 回填状态，后续不再重复检视
+
+
+def test_report_only_marks_state_so_next_run_skips(tmp_path):
+    payload = make_payload(
+        [{"type": "new", "new_line": 1, "line_content": "int x = 1;"}],
+        path="src/a.c",
+    )
+    fixture = write_fixture(tmp_path / "f.json", [make_pr(135, SHA_A, files_payload=payload)])
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    first = run_once(_config(tmp_path), client, state)
+    assert first["prs"][0]["status"] == "report_only"
+    state.save()
+
+    state2 = ReviewState(tmp_path / "state.json")
+    client2 = FixtureClient(fixture)
+    second = run_once(_config(tmp_path), client2, state2)
+    assert second["prs"][0]["status"] == "unchanged"
+    assert second["reviewed_count"] == 0

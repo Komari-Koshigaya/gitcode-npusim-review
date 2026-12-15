@@ -16,6 +16,7 @@ from . import __version__
 from .comment import (
     build_comment,
     build_inline_comment,
+    contains_any_our_marker,
     contains_inline_marker,
     contains_inline_sha,
     contains_marker,
@@ -345,30 +346,47 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
             run["prs"].append(record)
             continue
 
-        # 第一层：同一 head SHA 已检视 -> 跳过
-        if not config.force_review and key and state.is_reviewed(config.repo, number, key):
-            record["status"] = "unchanged"
-            run["skipped_count"] += 1
-            run["prs"].append(record)
-            continue
-
-        # 第二层：已有对应标记的评论 -> 跳过（防状态丢失 / 手动重跑重复）
+        # 去重：默认「一个 PR 只检视一次」（review_once_per_pr）
         if not config.force_review and key:
-            if contains_marker(existing_comments, key) or contains_inline_sha(
-                existing_comments, key
-            ):
-                record["status"] = "skipped_existing"
-                run["skipped_count"] += 1
-                if not config.dry_run:
-                    state.mark(
-                        config.repo,
-                        number,
-                        key,
-                        reviewed_at=generated_at,
-                        source="comment-marker",
-                    )
-                run["prs"].append(record)
-                continue
+            if config.review_once_per_pr:
+                state_reviewed = state.has_reviewed(config.repo, number)
+                markers_exist = contains_any_our_marker(existing_comments)
+                if state_reviewed or markers_exist:
+                    same_sha = state.is_reviewed(config.repo, number, key)
+                    record["status"] = "unchanged" if same_sha else "skipped_existing"
+                    run["skipped_count"] += 1
+                    if not config.dry_run and markers_exist and not state_reviewed:
+                        state.mark(
+                            config.repo,
+                            number,
+                            key,
+                            reviewed_at=generated_at,
+                            source="comment-marker",
+                        )
+                    run["prs"].append(record)
+                    continue
+            else:
+                # 兼容旧行为：同 head SHA / 同标记才跳过，新提交会重新检视
+                if state.is_reviewed(config.repo, number, key):
+                    record["status"] = "unchanged"
+                    run["skipped_count"] += 1
+                    run["prs"].append(record)
+                    continue
+                if contains_marker(existing_comments, key) or contains_inline_sha(
+                    existing_comments, key
+                ):
+                    record["status"] = "skipped_existing"
+                    run["skipped_count"] += 1
+                    if not config.dry_run:
+                        state.mark(
+                            config.repo,
+                            number,
+                            key,
+                            reviewed_at=generated_at,
+                            source="comment-marker",
+                        )
+                    run["prs"].append(record)
+                    continue
 
         # 获取 diff
         try:
@@ -433,10 +451,22 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
             continue
 
         if not should_post:
-            # 没有达到提交阈值：只写入报告，不评论、不落状态（下次可重新评估）。
+            # 没有达到提交阈值：只写入报告；记入状态，后续运行不再重复检视。
             record["status"] = "report_only"
             run["report_only_count"] += 1
             record["comment"] = build_comment(comment_pr, diff, combined, config)
+            if key:
+                state.mark(
+                    config.repo,
+                    number,
+                    key,
+                    reviewed_at=generated_at,
+                    severity=combined.risk_level,
+                    findings_count=len(combined.findings),
+                    engines=combined.engines,
+                    inline_posted=0,
+                    posted=False,
+                )
             run["prs"].append(record)
             continue
 
@@ -510,9 +540,11 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
             record["error"] = f"行内评论全部失败（{inline_failed} 条）"
             run["failed_count"] += 1
         else:
-            # 有发现但没有可挂载的代码行：只记录报告
+            # 有发现但没有可挂载的代码行：只记录报告；同样记入状态（一个 PR 只检视一次）
             record["status"] = "report_only"
             run["report_only_count"] += 1
+            if key:
+                state.mark(config.repo, number, key, **inline_meta)
         run["prs"].append(record)
 
     counts = {key: 0 for key in SEVERITY_ORDER}
@@ -571,7 +603,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--max-comments-per-pr",
         type=int,
         default=0,
-        help="单个 PR 最多保留多少条检视评论（默认 6；达到后跳过检视、仅记录）",
+        help="单个 PR 最多保留多少条检视评论（默认 3；达到后跳过检视、仅记录）",
+    )
+    parser.add_argument(
+        "--review-every-commit",
+        action="store_true",
+        help="关闭「一个 PR 只检视一次」，新提交仍会重新检视",
     )
     parser.add_argument("--include-drafts", action="store_true", help="把草稿 PR 也纳入检视")
     parser.add_argument(

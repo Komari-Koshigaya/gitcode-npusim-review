@@ -54,6 +54,11 @@ class ReviewState:
         record = self.get(repo, number)
         return bool(record and head_sha and record.get("head_sha") == head_sha)
 
+    def has_reviewed(self, repo: str, number: int) -> bool:
+        """该 PR 是否曾经被检视过（任意 head SHA）。"""
+        record = self.get(repo, number)
+        return bool(record and record.get("head_sha"))
+
     def mark(self, repo: str, number: int, head_sha: str, **meta: Any) -> None:
         mapping = self._repo(repo)
         record = mapping.get(str(number))

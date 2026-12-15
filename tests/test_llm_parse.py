@@ -1,3 +1,5 @@
+import json
+
 import reviewer.engine.llm as llm
 from reviewer.config import Config, LLMConfig
 from reviewer.diffparser import DiffData, DiffLine, FileDiff
@@ -63,3 +65,22 @@ def test_review_bad_json_degrades(monkeypatch):
     result = llm.review(_diff(), {"number": 1}, Config(llm=LLMConfig(api_key="k")))
     assert result.engines == []
     assert result.warnings
+
+
+def test_review_filters_low_value_findings(monkeypatch):
+    payload = {
+        "summary": "x",
+        "risk_level": "medium",
+        "findings": [
+            {"severity": "high", "file": "a.c", "line": 1, "issue": "low-conf", "confidence": 55},
+            {"severity": "low", "file": "a.c", "line": 2, "issue": "low-sev", "confidence": 95},
+            {"severity": "medium", "file": "a.c", "line": 3, "issue": "style", "confidence": 95, "category": "style"},
+            {"severity": "medium", "file": "a.c", "line": 4, "issue": "doc", "confidence": 95, "category": "documentation"},
+            {"severity": "medium", "file": "a.c", "line": 5, "issue": "real-bug", "confidence": 85, "category": "bug"},
+            {"severity": "info", "file": "a.c", "line": 6, "issue": "info", "confidence": 99},
+        ],
+    }
+    monkeypatch.setattr(llm, "_chat", lambda cfg, prompt: json.dumps(payload))
+    result = llm.review(_diff(), {"number": 1}, Config(llm=LLMConfig(api_key="k")))
+    assert [finding.message for finding in result.findings] == ["real-bug"]
+    assert result.findings[0].severity == "medium"

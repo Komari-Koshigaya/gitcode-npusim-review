@@ -94,6 +94,11 @@ def count_our_comments(comments: List[Dict[str, Any]]) -> int:
     return sum(1 for comment in comments or [] if is_our_review_comment(comment))
 
 
+def contains_any_our_marker(comments: List[Dict[str, Any]]) -> bool:
+    """是否已有本机器人发的任意检视评论（任意 head SHA）。"""
+    return any(is_our_review_comment(comment) for comment in comments or [])
+
+
 def engines_label(engines: List[str]) -> str:
     has_rules = "rules" in engines
     has_llm = "llm" in engines

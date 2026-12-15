@@ -33,6 +33,15 @@ def test_state_handles_corrupt_file(tmp_path):
     assert state.is_reviewed("cann/npu-simulator", 2, "xyz") is True
 
 
+def test_has_reviewed_any_sha(tmp_path):
+    path = tmp_path / "state.json"
+    state = ReviewState(path)
+    assert state.has_reviewed("cann/npu-simulator", 1) is False
+    state.mark("cann/npu-simulator", 1, "abc")
+    assert state.has_reviewed("cann/npu-simulator", 1) is True
+    assert state.has_reviewed("cann/npu-simulator", 2) is False
+
+
 def test_inline_marker_roundtrip():
     sha = "a" * 40
     text = inline_marker(sha, "src/a.c", 7)

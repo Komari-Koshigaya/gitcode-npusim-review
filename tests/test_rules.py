@@ -93,6 +93,12 @@ def test_docs_change_does_not_trigger_missing_tests():
     assert "missing-tests" not in rules_hit(result)
 
 
+def test_docs_debug_print_is_ignored():
+    docs = make_file("docs/guide.md", [("add", "print(x)")])
+    result = rules.review(DiffData(files=[docs]), Config())
+    assert "debug-print" not in rules_hit(result)
+
+
 def test_empty_diff_yields_no_findings():
     result = rules.review(DiffData(files=[]), Config())
     assert result.findings == []
