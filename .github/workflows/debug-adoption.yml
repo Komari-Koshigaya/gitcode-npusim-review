@@ -1,0 +1,166 @@
+name: Debug Adoption Analysis
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    env:
+      GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+      PYTHONPATH: "."
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Analyze historical inline comments
+        run: |
+          pip install gitcode-cli==0.13.0 >/dev/null
+          python - <<'PY'
+          import collections, json, os, re, subprocess
+          from reviewer.resolve import parse_inline_marker, compare_file_changed
+
+          repo = "cann/npu-simulator"
+          env = {**os.environ, "GC_TOKEN": os.environ["GITCODE_TOKEN"], "CI": "true", "GC_NO_UPDATE_CHECK": "1"}
+
+          def run(args):
+              r = subprocess.run(["gitcode", *args], capture_output=True, text=True, env=env)
+              return r.returncode, r.stdout, r.stderr
+
+          def api_json(ep):
+              rc, out, err = run(["api", ep])
+              if rc != 0:
+                  return None
+              try:
+                  return json.loads(out)
+              except Exception:
+                  return None
+
+          state = json.load(open("state/reviews.json", encoding="utf-8"))
+          nums = sorted(int(n) for n in (state.get("repos", {}).get(repo, {}) or {}))
+          print("STATE_PRS", len(nums))
+
+          prinfo = {}
+          for st in ("open", "closed", "merged"):
+              rc, out, err = run(["pr", "list", "-R", repo, "--state", st, "--paginate", "--per-page", "100", "--json"])
+              if rc == 0:
+                  try:
+                      for p in json.loads(out):
+                          prinfo[int(p["number"])] = {
+                              "state": st,
+                              "head": (p.get("head") or {}).get("sha", ""),
+                              "title": p.get("title", ""),
+                          }
+                  except Exception:
+                      pass
+          for n in nums:
+              if n not in prinfo:
+                  rc, out, err = run(["pr", "view", str(n), "-R", repo, "--json"])
+                  if rc == 0:
+                      try:
+                          p = json.loads(out)
+                          prinfo[n] = {"state": p.get("state", ""), "head": (p.get("head") or {}).get("sha", ""), "title": p.get("title", "")}
+                      except Exception:
+                          pass
+
+          sev_map = {"严重": "high", "中等": "medium", "较低": "low", "提示": "info"}
+          stats = collections.defaultdict(lambda: {"total": 0, "resolved": 0, "reply": 0, "code_changed": 0, "adopted": 0, "ignored": 0, "unknown": 0})
+          compare_cache = {}
+          records = []
+
+          for n in nums:
+              info = prinfo.get(n)
+              if not info:
+                  continue
+              head = info.get("head", "")
+              rc, out, err = run(["pr", "comments", str(n), "-R", repo, "--json"])
+              if rc != 0:
+                  continue
+              try:
+                  comments = json.loads(out)
+              except Exception:
+                  continue
+              groups = {}
+              for c in comments:
+                  groups.setdefault(c.get("discussion_id") or "", []).append(c)
+              for c in comments:
+                  body = str(c.get("body") or "")
+                  if "npu-review-inline" not in body:
+                      continue
+                  m = parse_inline_marker(body)
+                  if not m:
+                      continue
+                  disc = c.get("discussion_id") or ""
+                  group = groups.get(disc, [])
+                  resolved = bool(c.get("resolved"))
+                  bot = (c.get("user") or {}).get("login") or ""
+                  reply = any(
+                      (((x.get("user") or {}).get("login") or "") not in ("", bot)) and x.get("id") != c.get("id")
+                      for x in group
+                  )
+                  sm = re.search(r"自动检视 · (严重|中等|较低|提示)", body)
+                  sev = sev_map.get(sm.group(1), "unknown") if sm else "unknown"
+                  rm = re.search(r"<sub>([^<]+)</sub>", body)
+                  rule, engine = "unknown", "unknown"
+                  if rm:
+                      parts = [x.strip() for x in rm.group(1).split("·")]
+                      rule = parts[-1] if parts else "unknown"
+                      engine = "llm" if "AI" in rm.group(1) else ("rules" if "规则" in rm.group(1) else "unknown")
+                  code_changed = False
+                  unknown = False
+                  if head and m["sha"] and m["sha"] != head:
+                      key = (m["sha"], head)
+                      if key not in compare_cache:
+                          compare_cache[key] = api_json(f"repos/{repo}/compare/{m['sha']}...{head}")
+                      cmp = compare_cache[key]
+                      if cmp is None:
+                          unknown = True
+                      else:
+                          code_changed = compare_file_changed(cmp, m["file"], m["line"])
+                  adopted = resolved or reply or code_changed
+                  rec = {
+                      "pr": n, "state": info["state"], "file": m["file"], "line": m["line"],
+                      "sev": sev, "rule": rule, "engine": engine,
+                      "resolved": resolved, "reply": reply, "code_changed": code_changed,
+                      "adopted": adopted, "unknown": unknown,
+                      "msg": body.split("\n")[2][:100] if len(body.split("\n")) > 2 else body[:100],
+                  }
+                  records.append(rec)
+                  for key in (f"rule:{rule}", f"sev:{sev}", f"engine:{engine}", f"state:{info['state']}"):
+                      s = stats[key]
+                      s["total"] += 1
+                      s["resolved"] += int(resolved)
+                      s["reply"] += int(reply)
+                      s["code_changed"] += int(code_changed)
+                      if adopted:
+                          s["adopted"] += 1
+                      elif unknown:
+                          s["unknown"] += 1
+                      else:
+                          s["ignored"] += 1
+
+          total = len(records)
+          print("TOTALS", json.dumps({
+              "total": total,
+              "adopted": sum(1 for r in records if r["adopted"]),
+              "ignored": sum(1 for r in records if not r["adopted"] and not r["unknown"]),
+              "unknown": sum(1 for r in records if r["unknown"]),
+          }))
+          print("STATS", json.dumps(dict(sorted(stats.items())), ensure_ascii=False))
+          ignored = [r for r in records if not r["adopted"] and not r["unknown"]]
+          print("IGNORED_EXAMPLES")
+          for r in ignored[:40]:
+              print(f"  PR#{r['pr']} [{r['engine']}/{r['rule']}/{r['sev']}] {r['file']}:{r['line']} :: {r['msg']}")
+          adopted_examples = [r for r in records if r["adopted"]]
+          print("ADOPTED_EXAMPLES")
+          for r in adopted_examples[:30]:
+              tags = []
+              if r["resolved"]: tags.append("resolved")
+              if r["reply"]: tags.append("reply")
+              if r["code_changed"]: tags.append("code_changed")
+              print(f"  PR#{r['pr']} [{r['engine']}/{r['rule']}/{r['sev']}] {r['file']}:{r['line']} ({'+'.join(tags)}) :: {r['msg']}")
+          PY
