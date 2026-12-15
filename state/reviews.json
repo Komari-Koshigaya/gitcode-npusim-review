@@ -199,6 +199,18 @@
         "reviewed_at": "2026-12-08T15:03:12+08:00",
         "severity": "high"
       },
+      "125": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 0,
+        "head_sha": "352e57de11d24b26dd470386d311f421508406ce",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-15T21:14:04+08:00",
+        "severity": "low"
+      },
       "126": {
         "engines": [
           "rules",
@@ -353,6 +365,18 @@
         "reviewed_at": "2026-12-14T17:27:26+08:00",
         "severity": "medium"
       },
+      "140": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 0,
+        "head_sha": "cbf3b7e3251fd6ae50b9651cd57638e8d92fc142",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-15T21:14:04+08:00",
+        "severity": "low"
+      },
       "142": {
         "engines": [
           "rules",
@@ -364,6 +388,18 @@
         "reviewed_at": "2026-12-15T12:27:27+08:00",
         "severity": "medium"
       },
+      "143": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 1,
+        "head_sha": "76a49edc621c9db316002e527bb8af69a43bf3a8",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-15T21:14:04+08:00",
+        "severity": "low"
+      },
       "144": {
         "engines": [
           "rules",
@@ -374,6 +410,18 @@
         "inline_posted": 3,
         "reviewed_at": "2026-12-15T12:27:27+08:00",
         "severity": "medium"
+      },
+      "145": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 0,
+        "head_sha": "98c90fd01c842e108cad64fddff93f7e7fe6935c",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-15T21:14:04+08:00",
+        "severity": "low"
       },
       "59": {
         "engines": [
