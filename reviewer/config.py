@@ -74,6 +74,8 @@ class Config:
     summary_comment: bool = False
     # 自动把已修复（对应代码有改动）或有回复的行内意见标记为已解决。
     resolve_comments: bool = True
+    # 单个 PR 最多保留的检视评论总数；达到后直接跳过检视、仅记录。
+    max_comments_per_pr: int = 6
     llm: LLMConfig = field(default_factory=LLMConfig)
 
     @property
@@ -103,6 +105,11 @@ class Config:
         resolve_comments = _env_bool("RESOLVE_COMMENTS", True)
         if opt("no_resolve_comments", False):
             resolve_comments = False
+        max_comments_per_pr = int(
+            opt("max_comments_per_pr", 0) or _env_int("MAX_COMMENTS_PER_PR", 6)
+        )
+        if max_comments_per_pr <= 0:
+            max_comments_per_pr = 6
 
         return cls(
             repo=repo,
@@ -121,6 +128,7 @@ class Config:
             max_inline_comments=max_inline_comments,
             summary_comment=summary_comment,
             resolve_comments=resolve_comments,
+            max_comments_per_pr=max_comments_per_pr,
             llm=LLMConfig(
                 api_key=_env_str("LLM_API_KEY", ""),
                 base_url=_env_str("LLM_BASE_URL", DEFAULT_LLM_BASE_URL),

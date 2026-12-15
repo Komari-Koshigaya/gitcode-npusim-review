@@ -82,6 +82,18 @@ def build_inline_comment(finding: Any, head_sha: str) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
+def is_our_review_comment(comment: Dict[str, Any]) -> bool:
+    """是否为本机器人发出的检视评论（行内或汇总，带隐藏标记）。"""
+    if not isinstance(comment, dict):
+        return False
+    body = str(comment.get("body") or comment.get("content") or "")
+    return "npu-review-inline sha=" in body or "npu-review sha=" in body
+
+
+def count_our_comments(comments: List[Dict[str, Any]]) -> int:
+    return sum(1 for comment in comments or [] if is_our_review_comment(comment))
+
+
 def engines_label(engines: List[str]) -> str:
     has_rules = "rules" in engines
     has_llm = "llm" in engines

@@ -17,6 +17,7 @@ STATUS_STYLE: Dict[str, tuple] = {
     "unchanged": ("无新提交·跳过", "b-gray"),
     "skipped_existing": ("已检视过·跳过", "b-gray"),
     "draft_skipped": ("草稿·跳过", "b-gray"),
+    "comment_limit": ("评论已达上限·跳过", "b-gray"),
     "truncated": ("超出上限·未处理", "b-gray"),
     "report_only": ("无实质发现·未提交", "b-gray"),
     "failed": ("提交失败", "b-red"),
@@ -302,6 +303,7 @@ def render_run(run: Dict[str, Any]) -> str:
         f'<div class="stat"><div class="k">已提交意见</div><div class="v">{_esc(run.get("posted_count", 0))}</div></div>'
         f'<div class="stat"><div class="k">跳过（无新提交）</div><div class="v">{_esc(run.get("skipped_count", 0))}</div></div>'
         f'<div class="stat"><div class="k">草稿·跳过</div><div class="v">{_esc(run.get("draft_count", 0))}</div></div>'
+        f'<div class="stat"><div class="k">已达上限·跳过</div><div class="v">{_esc(run.get("comment_limit_count", 0))}</div></div>'
         f'<div class="stat"><div class="k">仅报告·未提交</div><div class="v">{_esc(run.get("report_only_count", 0))}</div></div>'
         f'<div class="stat"><div class="k">行内意见</div><div class="v">{_esc(run.get("inline_total", 0))}</div></div>'
         f'<div class="stat"><div class="k">已解决意见</div><div class="v">{_esc(run.get("resolved_total", 0))}</div></div>'
@@ -403,6 +405,7 @@ def render_index(runs: List[Dict[str, Any]]) -> str:
                 f"行内 {run.get('inline_total', 0)} · 已解决 {run.get('resolved_total', 0)} · "
                 f"仅报告 {run.get('report_only_count', 0)} · "
                 f"跳过 {run.get('skipped_count', 0)} · 草稿 {run.get('draft_count', 0)} · "
+                f"超限 {run.get('comment_limit_count', 0)} · "
                 f"失败 {run.get('failed_count', 0)} · "
                 f"发现 {run.get('findings_total', 0)}"
             )
@@ -439,6 +442,7 @@ def summary_entry(run: Dict[str, Any]) -> Dict[str, Any]:
         "posted_count": run.get("posted_count", 0),
         "skipped_count": run.get("skipped_count", 0),
         "draft_count": run.get("draft_count", 0),
+        "comment_limit_count": run.get("comment_limit_count", 0),
         "report_only_count": run.get("report_only_count", 0),
         "inline_total": run.get("inline_total", 0),
         "resolved_total": run.get("resolved_total", 0),

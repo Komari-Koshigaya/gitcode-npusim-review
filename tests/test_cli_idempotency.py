@@ -538,3 +538,119 @@ def test_resolve_can_be_disabled(tmp_path):
 
     assert client.resolved == []
     assert run["resolved_total"] == 0
+
+
+def _existing_inline_comments(count, sha=SHA_C):
+    return [
+        _inline_comment(sha, file="src/a.c", line=3, disc=f"disc{i}", cid=i + 1)
+        for i in range(count)
+    ]
+
+
+def test_pr_at_comment_limit_is_skipped(tmp_path):
+    comments = _existing_inline_comments(6, sha=SHA_C)
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [
+            make_pr(
+                130,
+                SHA_A,
+                files_payload=_payload_with_secret(),
+                comments=comments,
+                compares={f"{SHA_C}...{SHA_A}": {"files": []}},
+            )
+        ],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert run["prs"][0]["status"] == "comment_limit"
+    assert run["comment_limit_count"] == 1
+    assert client.inline == []
+    assert client.posted == []
+    assert state.get(REPO, 130) is None
+
+
+def test_new_comments_limited_to_remaining_budget(tmp_path):
+    comments = _existing_inline_comments(5, sha=SHA_C)
+    payload = make_payload(
+        [
+            {"type": "new", "new_line": 2, "line_content": 'password = "hunter2secret";'},
+            {"type": "new", "new_line": 3, "line_content": 'secret = "abcdef123456";'},
+            {"type": "new", "new_line": 4, "line_content": 'printf("debug");'},
+        ],
+        path="src/a.c",
+    )
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [
+            make_pr(
+                131,
+                SHA_A,
+                files_payload=payload,
+                comments=comments,
+                compares={f"{SHA_C}...{SHA_A}": {"files": []}},
+            )
+        ],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert run["prs"][0]["status"] == "reviewed"
+    assert len(client.inline) == 1  # 6 - 5 = 剩余 1 条额度
+    assert run["inline_total"] == 1
+
+
+def test_comment_limit_can_be_configured(tmp_path):
+    comments = _existing_inline_comments(2, sha=SHA_C)
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [
+            make_pr(
+                132,
+                SHA_A,
+                files_payload=_payload_with_secret(),
+                comments=comments,
+                compares={f"{SHA_C}...{SHA_A}": {"files": []}},
+            )
+        ],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+    config = _config(tmp_path)
+    config.max_comments_per_pr = 2
+
+    run = run_once(config, client, state)
+
+    assert run["prs"][0]["status"] == "comment_limit"
+    assert client.inline == []
+
+
+def test_comment_limit_still_resolves_replies(tmp_path):
+    comments = _existing_inline_comments(6, sha=SHA_A)
+    comments.append(
+        {
+            "id": 99,
+            "discussion_id": "disc0",
+            "resolved": False,
+            "user": {"login": "alice"},
+            "body": "fixed",
+        }
+    )
+    fixture = write_fixture(
+        tmp_path / "f.json",
+        [make_pr(133, SHA_A, files_payload=_payload_with_secret(), comments=comments)],
+    )
+    state = ReviewState(tmp_path / "state.json")
+    client = FixtureClient(fixture)
+
+    run = run_once(_config(tmp_path), client, state)
+
+    assert run["prs"][0]["status"] == "comment_limit"
+    assert client.resolved == [{"number": 133, "discussion_id": "disc0"}]
+    assert run["resolved_total"] == 1
+    assert client.inline == []

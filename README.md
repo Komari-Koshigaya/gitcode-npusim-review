@@ -73,6 +73,9 @@ GitHub Actions (每天北京时间 05:00)
   则调用 `gitcode pr comment resolve <PR> <discussion_id>` 将其标记为已解决。
   已解决的评论不会重复处理；报告里会展示「已解决意见」数量与明细（原因：有回复 / 对应代码有改动）。
   可用 `RESOLVE_COMMENTS=false` / `--no-resolve-comments` 关闭。
+- **单 PR 评论上限**：每个 PR 最多保留 `MAX_COMMENTS_PER_PR`（默认 **6**）条我们的检视评论。
+  若该 PR 已有 ≥ 6 条，直接标记「评论已达上限·跳过」——不拉 diff、不调 AI、不发新评论，
+  仅在报告记录（已有意见的自动解决仍会执行）；未达上限时只发到剩余额度（例如已有 5 条则本次最多再发 1 条）。
 
 ---
 
@@ -174,6 +177,7 @@ python -m pytest -q
 | `--max-inline-comments N` | 每个 PR 最多 N 条行内评论（默认 3） |
 | `--summary-comment` | 额外提交一条汇总评论（默认不发，汇总只写报告） |
 | `--no-resolve-comments` | 不自动把已修复/有回复的行内意见标记为已解决 |
+| `--max-comments-per-pr N` | 单个 PR 最多保留 N 条检视评论（默认 6；达到后跳过检视、仅记录） |
 | `--include-drafts` | 连草稿 PR 一起检视 |
 | `--offline-fixture FILE` | 使用离线夹具运行（自动 dry-run） |
 | `--version` | 打印版本 |
@@ -197,6 +201,7 @@ python -m pytest -q
 | `MAX_INLINE_COMMENTS` | `3` | 每个 PR 行内评论上限 |
 | `POST_SUMMARY_COMMENT` | `false` | 是否额外提交汇总评论（默认只发行内，汇总只写报告） |
 | `RESOLVE_COMMENTS` | `true` | 是否自动把已修复/有回复的行内意见标记为已解决 |
+| `MAX_COMMENTS_PER_PR` | `6` | 单个 PR 最多保留的检视评论总数；达到后跳过检视仅记录 |
 | `LLM_API_KEY` | 空 | 配置后启用 AI 检视 |
 | `LLM_BASE_URL` | `https://api.deepseek.com` | OpenAI 风格接口地址 |
 | `LLM_MODEL` | `deepseek-chat` | 模型名 |

@@ -19,6 +19,7 @@ from .comment import (
     contains_inline_marker,
     contains_inline_sha,
     contains_marker,
+    count_our_comments,
     inline_marker,
 )
 from .config import Config
@@ -78,16 +79,19 @@ def _should_post(findings: List[Any], threshold: str) -> bool:
     return _SEVERITY_RANK.get(top, 99) <= _SEVERITY_RANK.get(threshold, 3)
 
 
-def _inline_candidates(findings: List[Any], config: Config) -> List[Any]:
+def _inline_candidates(
+    findings: List[Any], config: Config, limit: Optional[int] = None
+) -> List[Any]:
     """可挂到具体代码行的发现：有 file + 精确行号，且达到提交阈值。"""
     threshold = config.min_severity_to_post if config.min_severity_to_post != "any" else "info"
-    limit = _SEVERITY_RANK.get(threshold, 2)
+    rank_limit = _SEVERITY_RANK.get(threshold, 2)
+    cap = config.max_inline_comments if limit is None else min(config.max_inline_comments, max(0, limit))
     candidates: List[Any] = []
     seen = set()
     for finding in findings:
         if not finding.file or not isinstance(finding.line, int) or finding.line <= 0:
             continue
-        if _SEVERITY_RANK.get(finding.severity, 99) > limit:
+        if _SEVERITY_RANK.get(finding.severity, 99) > rank_limit:
             continue
         dedupe_key = (finding.file, finding.line, finding.rule, finding.message.strip())
         if dedupe_key in seen:
@@ -95,7 +99,7 @@ def _inline_candidates(findings: List[Any], config: Config) -> List[Any]:
         seen.add(dedupe_key)
         candidates.append(finding)
     candidates.sort(key=lambda f: (_SEVERITY_RANK.get(f.severity, 9), f.file, f.line or 0))
-    return candidates[: max(0, config.max_inline_comments)]
+    return candidates[: max(0, cap)]
 
 
 def _combine(rule_result: ReviewResult, llm_result: ReviewResult) -> ReviewResult:
@@ -245,6 +249,7 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
         "report_only_count": 0,
         "inline_total": 0,
         "resolved_total": 0,
+        "comment_limit_count": 0,
         "failed_count": 0,
         "findings_total": 0,
         "severity_counts": {key: 0 for key in SEVERITY_ORDER},
@@ -283,6 +288,7 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
             "warnings": [],
             "resolved": [],
             "resolved_count": 0,
+            "existing_comment_count": 0,
             "error": "",
             "engines": [],
             "additions": int(pr.get("additions") or 0),
@@ -329,6 +335,15 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
                 record["resolved_count"] = len(resolved_list)
                 run["resolved_total"] += len(resolved_list)
             record["warnings"].extend(resolve_warnings)
+
+        # 单 PR 评论上限：已经提满 -> 不再检视，仅记录
+        our_comment_count = count_our_comments(existing_comments)
+        record["existing_comment_count"] = our_comment_count
+        if config.max_comments_per_pr > 0 and our_comment_count >= config.max_comments_per_pr:
+            record["status"] = "comment_limit"
+            run["comment_limit_count"] += 1
+            run["prs"].append(record)
+            continue
 
         # 第一层：同一 head SHA 已检视 -> 跳过
         if not config.force_review and key and state.is_reviewed(config.repo, number, key):
@@ -396,8 +411,15 @@ def run_once(config: Config, client: Any, state: ReviewState) -> Dict[str, Any]:
         should_post = _should_post(combined.findings, config.min_severity_to_post)
         record["should_post"] = should_post
 
+        # 剩余额度：总数不超过 MAX_COMMENTS_PER_PR；若开启汇总评论则预留 1 条
+        reserve = 1 if config.summary_comment else 0
+        remaining_budget = max(
+            0, config.max_comments_per_pr - our_comment_count - reserve
+        )
         inline_candidates = (
-            _inline_candidates(combined.findings, config) if config.inline_comments else []
+            _inline_candidates(combined.findings, config, limit=remaining_budget)
+            if config.inline_comments
+            else []
         )
         record["inline_candidates"] = len(inline_candidates)
         record["inline_posted"] = 0
@@ -545,6 +567,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="不自动把已修复/有回复的行内意见标记为已解决",
     )
+    parser.add_argument(
+        "--max-comments-per-pr",
+        type=int,
+        default=0,
+        help="单个 PR 最多保留多少条检视评论（默认 6；达到后跳过检视、仅记录）",
+    )
     parser.add_argument("--include-drafts", action="store_true", help="把草稿 PR 也纳入检视")
     parser.add_argument(
         "--offline-fixture",
@@ -597,14 +625,15 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     print(
         "完成：open={open} reviewed={reviewed} posted={posted} inline={inline} "
-        "resolved={resolved} skipped={skipped} report_only={report_only} "
-        "failed={failed} findings={findings}".format(
+        "resolved={resolved} skipped={skipped} comment_limit={limit} "
+        "report_only={report_only} failed={failed} findings={findings}".format(
             open=run["open_pr_count"],
             reviewed=run["reviewed_count"],
             posted=run["posted_count"],
             inline=run["inline_total"],
             resolved=run["resolved_total"],
             skipped=run["skipped_count"] + run["draft_count"],
+            limit=run["comment_limit_count"],
             report_only=run["report_only_count"],
             failed=run["failed_count"],
             findings=run["findings_total"],
