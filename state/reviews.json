@@ -423,6 +423,42 @@
         "reviewed_at": "2026-12-15T21:14:04+08:00",
         "severity": "low"
       },
+      "147": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 1,
+        "head_sha": "75ae48a186e564e74246db55a0a844aa427b6aa7",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-16T17:28:55+08:00",
+        "severity": "low"
+      },
+      "148": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 0,
+        "head_sha": "8143750cb656366930098d27876cc1f654ea8b71",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-16T17:28:55+08:00",
+        "severity": "low"
+      },
+      "149": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 0,
+        "head_sha": "621b6265bc168ca6d89b9096d45ff93c3b2f601d",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-16T17:28:55+08:00",
+        "severity": "low"
+      },
       "59": {
         "engines": [
           "rules",
