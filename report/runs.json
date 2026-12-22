@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-22",
+    "generated_at": "2026-12-22T10:37:41+08:00",
+    "generated_at_display": "2026-12-22 10:37:41 +0800",
+    "repo": "cann/npu-simulator",
+    "open_pr_count": 26,
+    "reviewed_count": 6,
+    "posted_count": 6,
+    "skipped_count": 15,
+    "draft_count": 0,
+    "comment_limit_count": 5,
+    "report_only_count": 0,
+    "inline_total": 10,
+    "resolved_total": 0,
+    "failed_count": 0,
+    "findings_total": 10,
+    "severity_counts": {
+      "high": 0,
+      "medium": 10,
+      "low": 0,
+      "info": 0
+    },
+    "llm_enabled": true,
+    "dry_run": false,
+    "file": "2026-12-22.html"
+  },
+  {
     "date": "2026-12-21",
     "generated_at": "2026-12-21T08:19:58+08:00",
     "generated_at_display": "2026-12-21 08:19:58 +0800",
