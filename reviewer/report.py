@@ -38,6 +38,11 @@ RISK_STYLE = {
     "": ("无", "b-gray"),
 }
 
+RESOLVE_REASON_LABELS = {
+    "reply": "有回复",
+    "code-changed": "对应代码有改动",
+}
+
 CSS = """
 :root{
   color-scheme: dark;
@@ -229,15 +234,33 @@ def _pr_detail_html(record: Dict[str, Any]) -> str:
 
     resolved_items = record.get("resolved") or []
     if resolved_items:
-        reason_labels = {"reply": "有回复", "code-changed": "对应代码有改动"}
-        items = "".join(
-            f"<li><code>{_esc(item.get('file', ''))}:{_esc(item.get('line', ''))}</code> — "
-            f"{_esc(reason_labels.get(str(item.get('reason')), str(item.get('reason') or '')))}</li>"
-            for item in resolved_items
-        )
+        items: List[str] = []
+        for item in resolved_items:
+            severity = str(item.get("severity") or "").lower()
+            badge = (
+                _badge(
+                    SEVERITY_LABEL.get(severity, severity or "意见"),
+                    SEVERITY_STYLE.get(severity, "b-gray"),
+                )
+                if severity
+                else ""
+            )
+            origin = " · ".join(
+                x for x in (item.get("engine") or "", item.get("rule") or "") if x
+            )
+            reason = RESOLVE_REASON_LABELS.get(
+                str(item.get("reason")), str(item.get("reason") or "")
+            )
+            summary = item.get("summary") or ""
+            origin_html = f" <span class='muted'>[{_esc(origin)}]</span>" if origin else ""
+            items.append(
+                f"<li>{badge} <code>{_esc(item.get('file', ''))}:{_esc(item.get('line', ''))}</code> — "
+                f"{_esc(summary)}{origin_html} — "
+                f"<span class='muted'>原因：{_esc(reason)}</span></li>"
+            )
         body_parts.append(
             f'<div class="notice blue"><strong>已标记为已解决（{len(resolved_items)}）</strong>'
-            f'<ul style="margin:6px 0 0 18px">{items}</ul></div>'
+            f'<ul style="margin:6px 0 0 18px">{"".join(items)}</ul></div>'
         )
 
     if findings:
@@ -352,6 +375,47 @@ def render_run(run: Dict[str, Any]) -> str:
     else:
         table = '<div class="empty">本次没有需要展示的 open PR。</div>'
 
+    resolved_rows: List[str] = []
+    for record in records:
+        number = record.get("number", "?")
+        url = record.get("url") or "#"
+        for item in record.get("resolved") or []:
+            severity = str(item.get("severity") or "").lower()
+            badge = (
+                _badge(
+                    SEVERITY_LABEL.get(severity, severity or "意见"),
+                    SEVERITY_STYLE.get(severity, "b-gray"),
+                )
+                if severity
+                else ""
+            )
+            origin = " · ".join(
+                x for x in (item.get("engine") or "", item.get("rule") or "") if x
+            )
+            reason = RESOLVE_REASON_LABELS.get(
+                str(item.get("reason")), str(item.get("reason") or "")
+            )
+            summary = item.get("summary") or ""
+            location = f"{item.get('file', '')}:{item.get('line', '')}"
+            origin_html = f'<div class="sub">{_esc(origin)}</div>' if origin else ""
+            resolved_rows.append(
+                "<tr>"
+                f'<td><a href="{_esc(url)}" target="_blank" rel="noopener">#{_esc(number)}</a></td>'
+                f"<td>{badge} {_esc(summary)}{origin_html}</td>"
+                f"<td><code>{_esc(location)}</code></td>"
+                f"<td>{_esc(reason)}</td>"
+                "</tr>"
+            )
+    resolved_section = ""
+    if resolved_rows:
+        resolved_section = (
+            '<section class="section"><h2>本次已解决意见 '
+            f'<span class="count">共 {len(resolved_rows)} 条</span></h2>'
+            '<div class="table-wrap"><table><thead><tr>'
+            "<th>PR</th><th>检视意见</th><th>位置</th><th>解决原因</th>"
+            "</tr></thead><tbody>" + "".join(resolved_rows) + "</tbody></table></div></section>"
+        )
+
     details = "".join(
         _pr_detail_html(record)
         for record in records
@@ -371,6 +435,7 @@ def render_run(run: Dict[str, Any]) -> str:
         + notice_html
         + '<section class="section"><h2>开启中的 PR 一览 '
         + f'<span class="count">共 {_esc(len(records))} 个</span></h2>{table}</section>'
+        + resolved_section
         + details_section
         + '<footer>'
         + f'<span>由 GitHub Actions 自动生成 · <a href="{_esc(run.get("repo_url", "#"))}" target="_blank" rel="noopener">cann/npu-simulator</a></span>'

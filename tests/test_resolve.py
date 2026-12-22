@@ -39,7 +39,13 @@ def our_comment(sha=OLD, file="src/a.c", line=3, disc="d1", user="bot", resolved
         "resolved": resolved,
         "comment_type": "diff_comment",
         "user": {"login": user},
-        "body": f"自动检视\n{inline_marker(sha, file, line)}",
+        "body": (
+            "🤖 **自动检视 · 中等**\n\n"
+            "发现了一个空指针风险\n\n"
+            "建议：增加判空\n\n"
+            "<sub>AI · llm-review</sub>\n"
+            f"{inline_marker(sha, file, line)}"
+        ),
     }
 
 
@@ -90,6 +96,13 @@ def test_resolve_on_reply():
     resolved, warnings = resolve_stale_comments(client, 10, OLD, comments, {})
     assert len(resolved) == 1
     assert resolved[0]["reason"] == "reply"
+    assert resolved[0]["summary"] == "发现了一个空指针风险"
+    assert resolved[0]["severity"] == "medium"
+    assert resolved[0]["engine"] == "AI"
+    assert resolved[0]["rule"] == "llm-review"
+    assert resolved[0]["comment_id"] == 1
+    assert resolved[0]["file"] == "src/a.c"
+    assert resolved[0]["line"] == 3
     assert client.resolve_calls == [(10, "d1")]
     assert warnings == []
 

@@ -17,6 +17,44 @@ _INLINE_MARKER_RE = re.compile(
     r"<!--\s*npu-review-inline sha=([0-9a-fA-F]+)\s+file=(.+?)\s+line=(\d+)\s*-->"
 )
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
+_SEVERITY_MAP = {"严重": "high", "中等": "medium", "较低": "low", "提示": "info"}
+
+
+def _comment_meta(body: Any) -> Dict[str, Any]:
+    """从我们发的行内评论正文中提取严重度、来源与问题摘要。"""
+    text = str(body or "")
+    severity = ""
+    sev_match = re.search(r"自动检视 · (严重|中等|较低|提示)", text)
+    if sev_match:
+        severity = _SEVERITY_MAP.get(sev_match.group(1), "")
+
+    engine = ""
+    rule = ""
+    sub_match = re.search(r"<sub>([^<]+)</sub>", text)
+    if sub_match:
+        parts = [part.strip() for part in sub_match.group(1).split("·") if part.strip()]
+        if parts:
+            first = parts[0]
+            engine = "AI" if "AI" in first else ("规则" if "规则" in first else first)
+            rule = parts[-1] if len(parts) > 1 else ""
+
+    message_lines: List[str] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            if message_lines:
+                break
+            continue
+        if line.startswith("🤖") or line.startswith("**自动检视"):
+            continue
+        if line.startswith("建议：") or line.startswith("<sub>") or line.startswith("<!--"):
+            break
+        message_lines.append(line)
+    summary = " ".join(message_lines).strip()
+    if len(summary) > 200:
+        summary = summary[:200] + "…"
+
+    return {"severity": severity, "engine": engine, "rule": rule, "summary": summary}
 
 
 def parse_inline_marker(body: Any) -> Optional[Dict[str, Any]]:
@@ -150,11 +188,15 @@ def resolve_stale_comments(
             continue
 
         marker0 = inline[0][1]
+        comment0 = inline[0][0]
+        meta = _comment_meta(comment0.get("body"))
         entry = {
             "discussion_id": discussion_id,
+            "comment_id": comment0.get("id"),
             "file": marker0["file"],
             "line": marker0["line"],
             "reason": reason,
+            **meta,
         }
         if dry_run:
             resolved.append(entry)

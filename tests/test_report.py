@@ -119,3 +119,30 @@ def test_summary_entry_shape():
     assert entry["date"] == "2026-11-24"
     assert entry["posted_count"] == 1
     assert entry["file"] == "2026-11-24.html"
+
+
+def test_render_run_lists_resolved_comments():
+    run = make_run()
+    run["prs"][1]["status"] = "skipped_existing"
+    run["prs"][1]["resolved_count"] = 1
+    run["prs"][1]["resolved"] = [
+        {
+            "discussion_id": "d1",
+            "comment_id": 123,
+            "file": "src/a.c",
+            "line": 10,
+            "reason": "code-changed",
+            "severity": "medium",
+            "engine": "AI",
+            "rule": "llm-review",
+            "summary": "修复空指针风险",
+        }
+    ]
+
+    html = render_run(run)
+
+    assert "本次已解决意见" in html
+    assert "修复空指针风险" in html
+    assert "src/a.c:10" in html
+    assert "对应代码有改动" in html
+    assert "AI · llm-review" in html
