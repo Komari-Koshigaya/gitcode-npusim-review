@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>npu-simulator PR 检视日报 · 2026-12-25</title>
+<style>:root{
+  color-scheme: dark;
+  --bg:#0a0f1c; --panel:#111c33; --panel-2:#0d1628; --text:#e6edf7; --muted:#93a4c3;
+  --border:rgba(120,150,200,.18); --border-strong:rgba(120,150,200,.34);
+  --accent:#5b8cff; --green:#34d399; --amber:#fbbf24; --red:#f87171; --gray:#94a3b8;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --bg:#f4f7fc; --panel:#ffffff; --panel-2:#f7fafd; --text:#0f1b33; --muted:#5b6b86;
+    --border:rgba(30,50,90,.12); --border-strong:rgba(30,50,90,.22);
+    --shadow:0 12px 34px rgba(30,50,90,.08);
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--text);line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(34,211,238,.12), transparent 55%),
+    var(--bg);
+}
+.container{max-width:1140px;margin:0 auto;padding:32px 20px 72px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.hero{padding:8px 0 20px}
+.hero .eyebrow{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{margin:6px 0 8px;font-size:30px;line-height:1.25;letter-spacing:-.01em}
+.hero .meta{color:var(--muted);font-size:14px}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hero .links a{font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat .k{color:var(--muted);font-size:12px;letter-spacing:.05em}
+.stat .v{font-size:28px;font-weight:750;margin-top:4px}
+.section{margin-top:28px}
+.section h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.section h2 .count{color:var(--muted);font-size:13px;font-weight:500}
+.notice{border:1px solid var(--border-strong);background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.notice.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.notice.blue{border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.08)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--panel-2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(91,140,255,.05)}
+td .title{font-weight:600}
+td .sub{color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid transparent;white-space:nowrap}
+.b-green{background:rgba(52,211,153,.14);color:var(--green);border-color:rgba(52,211,153,.32)}
+.b-red{background:rgba(248,113,113,.14);color:var(--red);border-color:rgba(248,113,113,.32)}
+.b-amber{background:rgba(251,191,36,.14);color:var(--amber);border-color:rgba(251,191,36,.32)}
+.b-blue{background:rgba(91,140,255,.16);color:var(--accent);border-color:rgba(91,140,255,.34)}
+.b-gray{background:rgba(148,163,184,.14);color:var(--gray);border-color:rgba(148,163,184,.3)}
+.pr{border:1px solid var(--border);border-radius:16px;background:var(--panel);margin:14px 0;overflow:hidden;box-shadow:var(--shadow)}
+.pr>summary{cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}
+.pr>summary::-webkit-details-marker{display:none}
+.pr>summary .num{font-weight:750;color:var(--muted)}
+.pr>summary .ttl{font-weight:650}
+.pr>summary .spacer{flex:1}
+.pr-body{padding:4px 18px 20px;border-top:1px solid var(--border)}
+.pr-body .grid{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13px;margin:12px 0}
+.finding{border-left:3px solid var(--border-strong);padding:10px 14px;margin:12px 0;background:var(--panel-2);border-radius:0 10px 10px 0}
+.finding.high{border-left-color:var(--red)}
+.finding.medium{border-left-color:var(--amber)}
+.finding.low{border-left-color:var(--accent)}
+.finding.info{border-left-color:var(--gray)}
+.f-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.f-head code{background:rgba(148,163,184,.14);padding:1px 7px;border-radius:6px;font-size:12.5px}
+.f-head .origin{color:var(--muted);font-size:12px}
+.f-msg{margin-top:6px;font-weight:550}
+.f-sug{margin-top:4px;color:var(--muted);font-size:13px}
+.snippet{background:rgba(0,0,0,.16);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:8px 0 0;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+details.block{margin:12px 0}
+details.block>summary{cursor:pointer;color:var(--accent);font-size:13px;padding:4px 0}
+pre.comment{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;max-height:440px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.err{border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--border-strong);border-radius:16px}
+.run-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.run-card .date{font-size:18px;font-weight:750;min-width:130px}
+.run-card .nums{color:var(--muted);font-size:13px}
+.run-card .spacer{flex:1}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:640px){
+  .hero h1{font-size:23px}
+  .stat .v{font-size:23px}
+}</style>
+</head>
+<body>
+<div class="container">
+<header class="hero"><div class="eyebrow">Automated Pull Request Review</div><h1>npu-simulator PR 检视日报 · 2026-12-25</h1><div class="meta">生成时间：2026-12-25 09:12:31 +0800 · 目标仓库：<a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></div><div class="links"><a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">GitCode PR 列表 ↗</a><a href="https://github.com/Komari-Koshigaya/gitcode-npusim-review" target="_blank" rel="noopener">GitHub 仓库 ↗</a><a href="./index.html">历史报告</a></div></header><div class="stats"><div class="stat"><div class="k">开启中的 PR</div><div class="v">9</div></div><div class="stat"><div class="k">本次检视</div><div class="v">1</div></div><div class="stat"><div class="k">已提交意见</div><div class="v">1</div></div><div class="stat"><div class="k">跳过（无新提交）</div><div class="v">6</div></div><div class="stat"><div class="k">草稿·跳过</div><div class="v">0</div></div><div class="stat"><div class="k">已达上限·跳过</div><div class="v">2</div></div><div class="stat"><div class="k">仅报告·未提交</div><div class="v">0</div></div><div class="stat"><div class="k">行内意见</div><div class="v">2</div></div><div class="stat"><div class="k">已解决意见</div><div class="v">0</div></div><div class="stat"><div class="k">失败</div><div class="v">0</div></div><div class="stat"><div class="k">发现总数</div><div class="v">3</div></div></div><section class="section"><h2>开启中的 PR 一览 <span class="count">共 9 个</span></h2><div class="table-wrap"><table><thead><tr><th>PR</th><th>标题 / 分支</th><th>作者</th><th>状态</th><th>风险</th><th>发现</th></tr></thead><tbody><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/171" target="_blank" rel="noopener">#171</a></td><td><span class="title">fix(prof): remove dead hidumper-dependent code paths</span><div class="sub">fix/remove-hidumper-dead-code -&gt; master</div></td><td>churkinaleksandr</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>3</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/169" target="_blank" rel="noopener">#169</a></td><td><span class="title">fix(report): remove redundant identical shutil.copy2 retry in helper DB staging</span><div class="sub">fix/report-remove-redundant-copy2-retry -&gt; master</div></td><td>qunzhongjia</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/167" target="_blank" rel="noopener">#167</a></td><td><span class="title">feat(prof): map VF PMU samples and export SourceLineMetrics VFCALL metrics</span><div class="sub">churkinaleksandr/vf_pmu_linkage -&gt; master</div></td><td>churkinaleksandr</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/166" target="_blank" rel="noopener">#166</a></td><td><span class="title">fix(prof_demo): handle empty DB and zero-duration traces in BandwidthAnalyzer</span><div class="sub">fix/prof-demo-bandwidth-empty-db -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/165" target="_blank" rel="noopener">#165</a></td><td><span class="title">fix(prof): guard zero division in arch diagram analyzer</span><div class="sub">fix/arch-diagram-zero-div -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/162" target="_blank" rel="noopener">#162</a></td><td><span class="title">fix(prof): 修复 occupancy 导出空表 ValueError 及零时长除零崩溃</span><div class="sub">fix/occupancy-empty-and-div-zero -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/153" target="_blank" rel="noopener">#153</a></td><td><span class="title">fix(prof): skip warp metrics for nonpositive block durations</span><div class="sub">fix/prof-skip-invalid-warp-116 -&gt; master</div></td><td>gcw_pyX6elFL</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/122" target="_blank" rel="noopener">#122</a></td><td><span class="title">fix(prof): 零时长与空数据下分析器不再除零崩溃</span><div class="sub">fix/prof-zero-guards -&gt; master</div></td><td>gcw_pyX6elFL</td><td><span class="badge b-gray">评论已达上限·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/118" target="_blank" rel="noopener">#118</a></td><td><span class="title">【CANN开发者共建计划】fix(prof): isolate intra-block sync counters per core</span><div class="sub">fix/intra-block-sync-counters-per-core -&gt; master</div></td><td>Oscar_hua</td><td><span class="badge b-gray">评论已达上限·跳过</span></td><td></td><td>0</td></tr></tbody></table></div></section><section class="section"><h2>已检视 PR 明细</h2><details class="pr"><summary><span class="num">#171</span><span class="ttl">fix(prof): remove dead hidumper-dependent code paths</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>87ab2c1abc</code></span><span>变更：+93 / −396</span><span>引擎：规则 + AI</span><span>发现：3 条</span><span>行内意见：2 / 候选 2</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（2）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/basic_block_analyzer.py:168</code><span class="origin">AI · llm-review</span></div><div class="f-msg">_finalize_basic_blocks 中 `self._basic_blocks[sorted_bb_start[-1]].length = source_length - sorted_bb_start[-1]` 未对 sorted_bb_start 为空做保护。删除 hidumper 早退后，process() 成为默认执行路径；若 SourceInstructions 表为空（例如反汇编未产出指令或上游过滤后无行），sorted_bb_start 为空列表，取 [-1] 会抛出 IndexError 导致分析器崩溃。</div><div class="f-sug">建议：在 _finalize_basic_blocks 开头增加 `if not sorted_bb_start: return`（或记录 warning 后返回），避免空表场景下越界访问。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/elf_object_reader.py:388</code><span class="origin">AI · llm-review</span></div><div class="f-msg">read() 中调用 `self._process_obj_default(objdump_lines)`，但本次 diff 删除了 `_process_obj_default` 的定义（原 407-417 行）。若该函数未在文件其他位置保留定义，运行时会抛出 AttributeError。PR 描述称“Always use the existing llvm-objdump path”，但 diff 中未见该函数被保留或重命名。</div><div class="f-sug">建议：确认 `_process_obj_default` 是否仍存在于 elf_object_reader.py 其他位置；若已随 hidumper 一并删除，需在 read() 中改为直接调用 `_read_objdump_lines` 并构造 ProcessedObjData，或恢复该辅助方法。</div></div><h3 style="font-size:15px;margin:18px 0 6px">提示（1）</h3><div class="finding info"><div class="f-head"><span class="badge b-gray">提示</span><code>（全局）</code><span class="origin">规则 · missing-tests</span></div><div class="f-msg">本 PR 修改了代码，但未包含测试变更。</div><div class="f-sug">建议：建议补充或更新覆盖改动的测试用例。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=87ab2c1abc7a7b2933cf4c1ed08aee798c1430eb --&gt;
+&gt; PR #171 · 提交 `87ab2c1a` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+93 / −396，5 个文件
+
+**发现统计**：严重 0 · 中等 2 · 较低 0 · 提示 1（共 3 条）
+
+**行内意见**：已在 2 处代码行留下行内评论。
+
+规则检视共发现 1 个问题（严重 0、中等 0、较低 0、提示 1）。
+
+**AI 总结**：本次改动整体是删除 hidumper 死代码并重构 BasicBlockAnalyzer 的 process 流程，逻辑等价性基本保持。但存在两处需关注的问题：一是 BasicBlockAnalyzer.process 在 SourceInstructions 为空时，_finalize_basic_blocks 会对空列表取 [-1] 触发 IndexError（该路径在删除 hidumper 早退后变为默认执行路径，风险被放大）；二是 elf_object_reader.py 中 read() 仍调用 _process_obj_default，而该函数在本次 diff 中被删除，需确认其定义是否仍存在于文件其他位置，否则会直接 AttributeError。
+
+### 中等（2）
+- `npusim/prof/src/backend/analyzers/basic_block_analyzer.py:168` — _finalize_basic_blocks 中 `self._basic_blocks[sorted_bb_start[-1]].length = source_length - sorted_bb_start[-1]` 未对 sorted_bb_start 为空做保护。删除 hidumper 早退后，process() 成为默认执行路径；若 SourceInstructions 表为空（例如反汇编未产出指令或上游过滤后无行），sorted_bb_start 为空列表，取 [-1] 会抛出 IndexError 导致分析器崩溃。  _[AI · llm-review]_
+  - 建议：在 _finalize_basic_blocks 开头增加 `if not sorted_bb_start: return`（或记录 warning 后返回），避免空表场景下越界访问。
+- `npusim/prof/src/backend/elf_object_reader.py:388` — read() 中调用 `self._process_obj_default(objdump_lines)`，但本次 diff 删除了 `_process_obj_default` 的定义（原 407-417 行）。若该函数未在文件其他位置保留定义，运行时会抛出 AttributeError。PR 描述称“Always use the existing llvm-objdump path”，但 diff 中未见该函数被保留或重命名。  _[AI · llm-review]_
+  - 建议：确认 `_process_obj_default` 是否仍存在于 elf_object_reader.py 其他位置；若已随 hidumper 一并删除，需在 read() 中改为直接调用 `_read_objdump_lines` 并构造 ProcessedObjData，或恢复该辅助方法。
+
+### 提示（1）
+- （全局） — 本 PR 修改了代码，但未包含测试变更。  _[规则 · missing-tests]_
+  - 建议：建议补充或更新覆盖改动的测试用例。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/171" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details></section><footer><span>由 GitHub Actions 自动生成 · <a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></span><span>同一提交不会重复评论</span></footer>
+</div>
+</body>
+</html>
