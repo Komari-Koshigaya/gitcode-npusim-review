@@ -675,6 +675,75 @@
         "reviewed_at": "2026-12-25T09:12:31+08:00",
         "severity": "medium"
       },
+      "173": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 2,
+        "head_sha": "afdf6e94b26589438b7a763028013a910fbfc93d",
+        "inline_posted": 2,
+        "reviewed_at": "2026-12-27T08:31:45+08:00",
+        "severity": "medium"
+      },
+      "174": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 1,
+        "head_sha": "dbe3efd91d8d8148c74a8acd887d1d7f376910c9",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-27T08:31:45+08:00",
+        "severity": "medium"
+      },
+      "175": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 0,
+        "head_sha": "7381e04d1438a840ac490517694436645ee7e6e1",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-27T08:31:45+08:00",
+        "severity": "low"
+      },
+      "176": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 0,
+        "head_sha": "0f3d8ed237345e537286c17b132b0ec8f639f1f1",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-27T08:31:45+08:00",
+        "severity": "low"
+      },
+      "177": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 2,
+        "head_sha": "acb28a566815aaa4455c854dabe29c9d01832d0c",
+        "inline_posted": 2,
+        "reviewed_at": "2026-12-27T08:31:45+08:00",
+        "severity": "medium"
+      },
+      "178": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 0,
+        "head_sha": "51c382203ce0b594fb0b47f229ac52477a8c4b80",
+        "inline_posted": 0,
+        "posted": false,
+        "reviewed_at": "2026-12-27T08:31:45+08:00",
+        "severity": "low"
+      },
       "59": {
         "engines": [
           "rules",

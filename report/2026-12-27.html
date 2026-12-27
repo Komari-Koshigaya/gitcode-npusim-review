@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>npu-simulator PR 检视日报 · 2026-12-27</title>
+<style>:root{
+  color-scheme: dark;
+  --bg:#0a0f1c; --panel:#111c33; --panel-2:#0d1628; --text:#e6edf7; --muted:#93a4c3;
+  --border:rgba(120,150,200,.18); --border-strong:rgba(120,150,200,.34);
+  --accent:#5b8cff; --green:#34d399; --amber:#fbbf24; --red:#f87171; --gray:#94a3b8;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --bg:#f4f7fc; --panel:#ffffff; --panel-2:#f7fafd; --text:#0f1b33; --muted:#5b6b86;
+    --border:rgba(30,50,90,.12); --border-strong:rgba(30,50,90,.22);
+    --shadow:0 12px 34px rgba(30,50,90,.08);
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--text);line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(34,211,238,.12), transparent 55%),
+    var(--bg);
+}
+.container{max-width:1140px;margin:0 auto;padding:32px 20px 72px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.hero{padding:8px 0 20px}
+.hero .eyebrow{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{margin:6px 0 8px;font-size:30px;line-height:1.25;letter-spacing:-.01em}
+.hero .meta{color:var(--muted);font-size:14px}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hero .links a{font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat .k{color:var(--muted);font-size:12px;letter-spacing:.05em}
+.stat .v{font-size:28px;font-weight:750;margin-top:4px}
+.section{margin-top:28px}
+.section h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.section h2 .count{color:var(--muted);font-size:13px;font-weight:500}
+.notice{border:1px solid var(--border-strong);background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.notice.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.notice.blue{border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.08)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--panel-2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(91,140,255,.05)}
+td .title{font-weight:600}
+td .sub{color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid transparent;white-space:nowrap}
+.b-green{background:rgba(52,211,153,.14);color:var(--green);border-color:rgba(52,211,153,.32)}
+.b-red{background:rgba(248,113,113,.14);color:var(--red);border-color:rgba(248,113,113,.32)}
+.b-amber{background:rgba(251,191,36,.14);color:var(--amber);border-color:rgba(251,191,36,.32)}
+.b-blue{background:rgba(91,140,255,.16);color:var(--accent);border-color:rgba(91,140,255,.34)}
+.b-gray{background:rgba(148,163,184,.14);color:var(--gray);border-color:rgba(148,163,184,.3)}
+.pr{border:1px solid var(--border);border-radius:16px;background:var(--panel);margin:14px 0;overflow:hidden;box-shadow:var(--shadow)}
+.pr>summary{cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}
+.pr>summary::-webkit-details-marker{display:none}
+.pr>summary .num{font-weight:750;color:var(--muted)}
+.pr>summary .ttl{font-weight:650}
+.pr>summary .spacer{flex:1}
+.pr-body{padding:4px 18px 20px;border-top:1px solid var(--border)}
+.pr-body .grid{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13px;margin:12px 0}
+.finding{border-left:3px solid var(--border-strong);padding:10px 14px;margin:12px 0;background:var(--panel-2);border-radius:0 10px 10px 0}
+.finding.high{border-left-color:var(--red)}
+.finding.medium{border-left-color:var(--amber)}
+.finding.low{border-left-color:var(--accent)}
+.finding.info{border-left-color:var(--gray)}
+.f-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.f-head code{background:rgba(148,163,184,.14);padding:1px 7px;border-radius:6px;font-size:12.5px}
+.f-head .origin{color:var(--muted);font-size:12px}
+.f-msg{margin-top:6px;font-weight:550}
+.f-sug{margin-top:4px;color:var(--muted);font-size:13px}
+.snippet{background:rgba(0,0,0,.16);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:8px 0 0;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+details.block{margin:12px 0}
+details.block>summary{cursor:pointer;color:var(--accent);font-size:13px;padding:4px 0}
+pre.comment{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;max-height:440px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.err{border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--border-strong);border-radius:16px}
+.run-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.run-card .date{font-size:18px;font-weight:750;min-width:130px}
+.run-card .nums{color:var(--muted);font-size:13px}
+.run-card .spacer{flex:1}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:640px){
+  .hero h1{font-size:23px}
+  .stat .v{font-size:23px}
+}</style>
+</head>
+<body>
+<div class="container">
+<header class="hero"><div class="eyebrow">Automated Pull Request Review</div><h1>npu-simulator PR 检视日报 · 2026-12-27</h1><div class="meta">生成时间：2026-12-27 08:31:45 +0800 · 目标仓库：<a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></div><div class="links"><a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">GitCode PR 列表 ↗</a><a href="https://github.com/Komari-Koshigaya/gitcode-npusim-review" target="_blank" rel="noopener">GitHub 仓库 ↗</a><a href="./index.html">历史报告</a></div></header><div class="stats"><div class="stat"><div class="k">开启中的 PR</div><div class="v">13</div></div><div class="stat"><div class="k">本次检视</div><div class="v">6</div></div><div class="stat"><div class="k">已提交意见</div><div class="v">3</div></div><div class="stat"><div class="k">跳过（无新提交）</div><div class="v">5</div></div><div class="stat"><div class="k">草稿·跳过</div><div class="v">0</div></div><div class="stat"><div class="k">已达上限·跳过</div><div class="v">2</div></div><div class="stat"><div class="k">仅报告·未提交</div><div class="v">3</div></div><div class="stat"><div class="k">行内意见</div><div class="v">5</div></div><div class="stat"><div class="k">已解决意见</div><div class="v">0</div></div><div class="stat"><div class="k">失败</div><div class="v">0</div></div><div class="stat"><div class="k">发现总数</div><div class="v">5</div></div></div><section class="section"><h2>开启中的 PR 一览 <span class="count">共 13 个</span></h2><div class="table-wrap"><table><thead><tr><th>PR</th><th>标题 / 分支</th><th>作者</th><th>状态</th><th>风险</th><th>发现</th></tr></thead><tbody><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/178" target="_blank" rel="noopener">#178</a></td><td><span class="title">fix: bound report directory names by UTF-8 byte length</span><div class="sub">fix/report-name-bytes -&gt; master</div></td><td>gcw_5iv7qIRF</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/177" target="_blank" rel="noopener">#177</a></td><td><span class="title">fix(prof): VectorFusionHint 按核与子核隔离扫描（#160）</span><div class="sub">fix/vector-fusion-hint-subcore -&gt; master</div></td><td>zhangwenhan12</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>2</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/176" target="_blank" rel="noopener">#176</a></td><td><span class="title">fix(prof/report): 修复分析器与报告导出的边界异常（#155 #156 #157 #159）</span><div class="sub">fix/prof-report-edge-cases -&gt; master</div></td><td>zhangwenhan12</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/175" target="_blank" rel="noopener">#175</a></td><td><span class="title">fix(prof_demo): guard non-positive frequency in DmaAnalyzer</span><div class="sub">fix/prof-demo-dma-zero-freq -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/174" target="_blank" rel="noopener">#174</a></td><td><span class="title">fix(prof): handle empty ArchDiagramMetrics and ICacheRefillEvents in SummaryReporter</span><div class="sub">fix/summary-reporter-empty-metrics -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>1</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/173" target="_blank" rel="noopener">#173</a></td><td><span class="title">fix(prof): guard empty addresses, odd rows and missing instrs in SIMT memory access analyzer</span><div class="sub">fix/simt-memory-access-edge-cases -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>2</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/169" target="_blank" rel="noopener">#169</a></td><td><span class="title">fix(report): remove redundant identical shutil.copy2 retry in helper DB staging</span><div class="sub">fix/report-remove-redundant-copy2-retry -&gt; master</div></td><td>qunzhongjia</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/167" target="_blank" rel="noopener">#167</a></td><td><span class="title">feat(prof): map VF PMU samples and export SourceLineMetrics VFCALL metrics</span><div class="sub">churkinaleksandr/vf_pmu_linkage -&gt; master</div></td><td>churkinaleksandr</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/166" target="_blank" rel="noopener">#166</a></td><td><span class="title">fix(prof_demo): handle empty DB and zero-duration traces in BandwidthAnalyzer</span><div class="sub">fix/prof-demo-bandwidth-empty-db -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/165" target="_blank" rel="noopener">#165</a></td><td><span class="title">fix(prof): guard zero division in arch diagram analyzer</span><div class="sub">fix/arch-diagram-zero-div -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/162" target="_blank" rel="noopener">#162</a></td><td><span class="title">fix(prof): 修复 occupancy 导出空表 ValueError 及零时长除零崩溃</span><div class="sub">fix/occupancy-empty-and-div-zero -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/122" target="_blank" rel="noopener">#122</a></td><td><span class="title">fix(prof): 零时长与空数据下分析器不再除零崩溃</span><div class="sub">fix/prof-zero-guards -&gt; master</div></td><td>gcw_pyX6elFL</td><td><span class="badge b-gray">评论已达上限·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/118" target="_blank" rel="noopener">#118</a></td><td><span class="title">【CANN开发者共建计划】fix(prof): isolate intra-block sync counters per core</span><div class="sub">fix/intra-block-sync-counters-per-core -&gt; master</div></td><td>Oscar_hua</td><td><span class="badge b-gray">评论已达上限·跳过</span></td><td></td><td>0</td></tr></tbody></table></div></section><section class="section"><h2>已检视 PR 明细</h2><details class="pr"><summary><span class="num">#178</span><span class="ttl">fix: bound report directory names by UTF-8 byte length</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>51c382203c</code></span><span>变更：+9 / −1</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=51c382203ce0b594fb0b47f229ac52477a8c4b80 --&gt;
+&gt; PR #178 · 提交 `51c38220` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+9 / −1，2 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：变更将报告目录名按 UTF-8 字节截断到 200 字节并丢弃末尾不完整字符，逻辑正确；测试用例覆盖了多字节名称场景。未发现实质性问题。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/178" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#177</span><span class="ttl">fix(prof): VectorFusionHint 按核与子核隔离扫描（#160）</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>acb28a5668</code></span><span>变更：+202 / −33</span><span>引擎：规则 + AI</span><span>发现：2 条</span><span>行内意见：2 / 候选 2</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（2）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/hints/vector_fusion_hint.py:27</code><span class="origin">AI · llm-review</span></div><div class="f-msg">_row_subcore_key 仅判断列名是否存在，未处理 CoreId/CoreTypeId 为 NULL 的情况。若某行 CoreId 或 CoreTypeId 为 NULL（sqlite3.Row 中值为 None），返回 (None, None) 而非哨兵 (-1, -1)，与 PR 描述“对缺少 CoreId/CoreTypeId 列的输入行使用独立哨兵分组”不一致；且所有 NULL 行会被合并到同一 (None, None) 组，可能把不同核的 NULL 数据混在一起扫描，仍存在跨核误报风险。</div><div class="f-sug">建议：在 _row_subcore_key 中对取到的值做 None 判断，任一为 None 时返回 _DEFAULT_SUBCORE_KEY，例如：core_id = source_row[&quot;CoreId&quot;]; core_type_id = source_row[&quot;CoreTypeId&quot;]; if core_id is None or core_type_id is None: return _DEFAULT_SUBCORE_KEY。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/hints/vector_fusion_hint.py:42</code><span class="origin">AI · llm-review</span></div><div class="f-msg">_find_hinted_pcs_for_group 内排序键仅为 TickEnd，未包含 ExecInstrId 作为次级键。当同一核/子核内存在 TickEnd 相同的多条 VF 或 ld/st 指令时，排序结果依赖输入列表顺序；虽然 SQL 查询已按 ExecInstrId 排序，但 find_hinted_pcs 是公共方法，直接传入乱序列表（如测试或其它调用方）时结果不确定，可能导致 hint_pcs 在不同输入顺序下不一致。</div><div class="f-sug">建议：将排序键改为 (TickEnd, ExecInstrId)（若行中无 ExecInstrId 列则回退为 TickEnd），与 SQL ORDER BY 保持一致，保证组内排序确定性。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=acb28a566815aaa4455c854dabe29c9d01832d0c --&gt;
+&gt; PR #177 · 提交 `acb28a56` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+202 / −33，2 个文件
+
+**发现统计**：严重 0 · 中等 2 · 较低 0 · 提示 0（共 2 条）
+
+**行内意见**：已在 2 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：改动整体方向正确：按 (CoreId, CoreTypeId) 分组隔离扫描，并在组内按 TickEnd 排序，修复了跨核/跨子核误报与漏报。但发现两处需关注的问题：1) 分组键直接取 CoreId/CoreTypeId 原值，若数据库中存在 NULL（如部分指令未记录核信息），(None, None) 会与哨兵 (-1,-1) 不一致，且多个 NULL 行会合并到同一组，与 PR 声称的“哨兵分组”语义不符；2) 组内排序仅按 TickEnd，未按 (TickEnd, ExecInstrId) 排序，TickEnd 相同（同 tick 多条指令）时依赖 Python 稳定排序的输入顺序，而输入顺序来自 SQL 的 ORDER BY（已含 ExecInstrId），但 find_hinted_pcs 作为公共方法被直接调用时（如测试）无法保证确定性。
+
+### 中等（2）
+- `npusim/prof/src/backend/hints/vector_fusion_hint.py:27` — _row_subcore_key 仅判断列名是否存在，未处理 CoreId/CoreTypeId 为 NULL 的情况。若某行 CoreId 或 CoreTypeId 为 NULL（sqlite3.Row 中值为 None），返回 (None, None) 而非哨兵 (-1, -1)，与 PR 描述“对缺少 CoreId/CoreTypeId 列的输入行使用独立哨兵分组”不一致；且所有 NULL 行会被合并到同一 (None, None) 组，可能把不同核的 NULL 数据混在一起扫描，仍存在跨核误报风险。  _[AI · llm-review]_
+  - 建议：在 _row_subcore_key 中对取到的值做 None 判断，任一为 None 时返回 _DEFAULT_SUBCORE_KEY，例如：core_id = source_row[&quot;CoreId&quot;]; core_type_id = source_row[&quot;CoreTypeId&quot;]; if core_id is None or core_type_id is None: return _DEFAULT_SUBCORE_KEY。
+- `npusim/prof/src/backend/hints/vector_fusion_hint.py:42` — _find_hinted_pcs_for_group 内排序键仅为 TickEnd，未包含 ExecInstrId 作为次级键。当同一核/子核内存在 TickEnd 相同的多条 VF 或 ld/st 指令时，排序结果依赖输入列表顺序；虽然 SQL 查询已按 ExecInstrId 排序，但 find_hinted_pcs 是公共方法，直接传入乱序列表（如测试或其它调用方）时结果不确定，可能导致 hint_pcs 在不同输入顺序下不一致。  _[AI · llm-review]_
+  - 建议：将排序键改为 (TickEnd, ExecInstrId)（若行中无 ExecInstrId 列则回退为 TickEnd），与 SQL ORDER BY 保持一致，保证组内排序确定性。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/177" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#176</span><span class="ttl">fix(prof/report): 修复分析器与报告导出的边界异常（#155 #156 #157 #159）</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>0f3d8ed237</code></span><span>变更：+235 / −16</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=0f3d8ed237345e537286c17b132b0ec8f639f1f1 --&gt;
+&gt; PR #176 · 提交 `0f3d8ed2` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+235 / −16，8 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动整体方向正确，边界处理与回归用例基本到位。发现两处需关注的问题：1) `_remove_staging_dir` 在 `staging_dir` 为悬空符号链接（目标不存在）时，`is_symlink()` 为 True 会走 `unlink()`，逻辑正确；但 `_pack_one_db` 中调用后紧接 `staging_dir.mkdir(parents=True)`，若 staging 路径为普通文件被 unlink 后 mkdir 正常，无问题。2) `export_csv.export_one` 在 `sqlite3.Error` 分支中 `_remove_partial_csv(csv_path)` 无条件删除，但若 `csv_path` 在异常前尚未创建（如 `col_names` 为空、游标执行即失败），`unlink()` 抛 `FileNotFoundError` 被 `OSError` 捕获，行为安全。3) `_read_kernel_info` 中 `_fetch_kernel_info_value` 内部已捕获 `sqlite3.Error` 返回 None，但外层 `try/finally` 仍保留，`con.close()` 正常执行，无资源泄漏。4) `DMAMovAnalyzerBase.get_instr_exec_time` 对 `exec_ticks` 为字符串等非数值类型未做类型校验，`&lt;= 0` 比较会抛 `TypeError`，但调用方传入 int，风险低。5) `convert_raw_to_gbs` 未对 `raw_metric` 做数值类型校验，若为字符串会抛 `TypeError`，但上游为数值计算，风险低。整体未发现 high 级别缺陷，建议关注 `_remove_staging_dir` 在 `staging_dir` 为普通文件且 `mkdir(parents=True)` 时若父目录不存在会创建父目录，行为符合预期。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/176" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#175</span><span class="ttl">fix(prof_demo): guard non-positive frequency in DmaAnalyzer</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>7381e04d14</code></span><span>变更：+78 / −1</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=7381e04d1438a840ac490517694436645ee7e6e1 --&gt;
+&gt; PR #175 · 提交 `7381e04d` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+78 / −1，2 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动在 DmaAnalyzer.process() 中为频率增加正数校验，避免非正频率导致除零或负带宽，并补充了零频率与正频率的回归单测，逻辑正确、范围收敛。未发现实质性问题。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/175" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#174</span><span class="ttl">fix(prof): handle empty ArchDiagramMetrics and ICacheRefillEvents in SummaryReporter</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>dbe3efd91d</code></span><span>变更：+100 / −10</span><span>引擎：规则 + AI</span><span>发现：1 条</span><span>行内意见：1 / 候选 1</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（1）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/frontend/summary_reporter.py:48</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`_make_bandwidth_entry` 用 `metrics.get(total_key, 0.0)` 与 `peak_bandwidth.get(peak_key, 0.0)` 只防护了「键缺失」，未防护「键存在但值为 None」。SQLite 中 `ArchDiagramParameterValue` 为 REAL 且可为 NULL，若某行 `aic_out_to_l1_gbs` 的值为 NULL，`metrics[total_key]` 会是 `None`，`total / peak` 将抛 `TypeError: unsupported operand type(s) for /: &#x27;NoneType&#x27; and &#x27;float&#x27;`；同理 `peak` 为 `None` 时 `if peak` 为假会静默返回 0.0，掩盖配置缺失。本次 PR 的修复目标正是空值/NULL 场景（见 `get_icache_refill_stat` 的 `or 0` 处理），此处处理不一致。</div><div class="f-sug">建议：在取值后统一归一化，例如 `total = metrics.get(total_key) or 0.0`、`peak = peak_bandwidth.get(peak_key) or 0.0`，与 `get_icache_refill_stat` 的 `or 0` 风格保持一致；同时 `cnt = metrics.get(cnt_key) or 0` 可避免 `int(None)` 抛 `TypeError`。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=dbe3efd91d8d8148c74a8acd887d1d7f376910c9 --&gt;
+&gt; PR #174 · 提交 `dbe3efd9` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+100 / −10，2 个文件
+
+**发现统计**：严重 0 · 中等 1 · 较低 0 · 提示 0（共 1 条）
+
+**行内意见**：已在 1 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动整体方向正确：抽取 `_make_bandwidth_entry` 统一处理缺失键与 `peak == 0` 除零，`get_icache_refill_stat` 对空结果与 NULL SUM 归一化为 `(0, 0)`，并补充了回归单测。未发现会导致崩溃、数据损坏或结果错误的实质缺陷。仅有一处语义变化值得作者确认：`get_bandwidth_metrics` 原先对缺失的 `cnt_key` 会抛 `KeyError`，现在静默返回 `None` 并跳过该条目，属于行为放宽，若上游依赖该异常暴露 schema 不一致则需留意；此外 `_make_bandwidth_entry` 中 `total`/`peak` 若为 `None`（SQLite 中 NULL 值）仍会在除法处抛 `TypeError`，与本次「空值归一化」的修复目标不完全一致。
+
+### 中等（1）
+- `npusim/prof/src/frontend/summary_reporter.py:48` — `_make_bandwidth_entry` 用 `metrics.get(total_key, 0.0)` 与 `peak_bandwidth.get(peak_key, 0.0)` 只防护了「键缺失」，未防护「键存在但值为 None」。SQLite 中 `ArchDiagramParameterValue` 为 REAL 且可为 NULL，若某行 `aic_out_to_l1_gbs` 的值为 NULL，`metrics[total_key]` 会是 `None`，`total / peak` 将抛 `TypeError: unsupported operand type(s) for /: &#x27;NoneType&#x27; and &#x27;float&#x27;`；同理 `peak` 为 `None` 时 `if peak` 为假会静默返回 0.0，掩盖配置缺失。本次 PR 的修复目标正是空值/NULL 场景（见 `get_icache_refill_stat` 的 `or 0` 处理），此处处理不一致。  _[AI · llm-review]_
+  - 建议：在取值后统一归一化，例如 `total = metrics.get(total_key) or 0.0`、`peak = peak_bandwidth.get(peak_key) or 0.0`，与 `get_icache_refill_stat` 的 `or 0` 风格保持一致；同时 `cnt = metrics.get(cnt_key) or 0` 可避免 `int(None)` 抛 `TypeError`。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/174" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#173</span><span class="ttl">fix(prof): guard empty addresses, odd rows and missing instrs in SIMT memory access analyzer</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>afdf6e94b2</code></span><span>变更：+132 / −20</span><span>引擎：规则 + AI</span><span>发现：2 条</span><span>行内意见：2 / 候选 2</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（2）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/david/simt_memory_access_analyzer.py:84</code><span class="origin">AI · llm-review</span></div><div class="f-msg">get_mem_access_metrics 对空地址列表返回 MemoryAccessMetric(instr_id, 0, 0.0, 0.0)，而 process() 只跳过 None，因此空地址的指令仍会向 SIMTGmAccessMetrics 写入一条 CacheLineCount=0 的记录。这与本次修复「缺失 dtype 时跳过」的策略不一致，可能在下游报告统计（如平均 cache line 利用率、指令计数）中引入 0 值噪声，且与「无访问」语义混淆。</div><div class="f-sug">建议：确认空地址是否应视为无有效访问：若应跳过，则返回 None 并在 process() 中统一跳过；若确需保留 0 值行，请在注释/文档中明确该语义，并确认下游聚合逻辑不会把 0 值行计入均值分母。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/analyzers/david/simt_memory_access_analyzer.py:89</code><span class="origin">AI · llm-review</span></div><div class="f-msg">新增的 dtype_size &lt;= 0 判断依赖 get_dtype_size 的返回值；若 get_dtype_size 对未知 dtype 返回 None 而非 0，则 `None &lt;= 0` 会抛 TypeError，导致 process() 中断。本次 diff 未展示 get_dtype_size 的实现，无法确认其返回类型契约。</div><div class="f-sug">建议：在调用处显式防御：`dtype_size = cls.get_dtype_size(dtype); if not dtype_size or dtype_size &lt;= 0: return None`，或确认 get_dtype_size 的返回类型注解并保证其始终返回 int。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=afdf6e94b26589438b7a763028013a910fbfc93d --&gt;
+&gt; PR #173 · 提交 `afdf6e94` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+132 / −20，2 个文件
+
+**发现统计**：严重 0 · 中等 2 · 较低 0 · 提示 0（共 2 条）
+
+**行内意见**：已在 2 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：整体修复方向正确：空地址、缺失指令、dtype_size&lt;=0 与奇数行均已加防御，process() 也跳过 None 指标。但 get_read_addresses 的 range(0, len(cur) - 1, 2) 在 len(cur)==0 时会产生 range(0, -1, 2) 空迭代（安全），在 len(cur)==1 时 range(0,0,2) 也安全，逻辑上无越界；主要遗留风险是 get_mem_access_metrics 对空地址返回零值指标仍会被写入 SIMTGmAccessMetrics，可能污染报告语义（与「跳过」策略不一致），以及 get_dtype_size 返回负值/异常时的处理依赖其实现。建议确认空地址是否应跳过而非写入 0 值行。
+
+### 中等（2）
+- `npusim/prof/src/backend/analyzers/david/simt_memory_access_analyzer.py:84` — get_mem_access_metrics 对空地址列表返回 MemoryAccessMetric(instr_id, 0, 0.0, 0.0)，而 process() 只跳过 None，因此空地址的指令仍会向 SIMTGmAccessMetrics 写入一条 CacheLineCount=0 的记录。这与本次修复「缺失 dtype 时跳过」的策略不一致，可能在下游报告统计（如平均 cache line 利用率、指令计数）中引入 0 值噪声，且与「无访问」语义混淆。  _[AI · llm-review]_
+  - 建议：确认空地址是否应视为无有效访问：若应跳过，则返回 None 并在 process() 中统一跳过；若确需保留 0 值行，请在注释/文档中明确该语义，并确认下游聚合逻辑不会把 0 值行计入均值分母。
+- `npusim/prof/src/backend/analyzers/david/simt_memory_access_analyzer.py:89` — 新增的 dtype_size &lt;= 0 判断依赖 get_dtype_size 的返回值；若 get_dtype_size 对未知 dtype 返回 None 而非 0，则 `None &lt;= 0` 会抛 TypeError，导致 process() 中断。本次 diff 未展示 get_dtype_size 的实现，无法确认其返回类型契约。  _[AI · llm-review]_
+  - 建议：在调用处显式防御：`dtype_size = cls.get_dtype_size(dtype); if not dtype_size or dtype_size &lt;= 0: return None`，或确认 get_dtype_size 的返回类型注解并保证其始终返回 int。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/173" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details></section><footer><span>由 GitHub Actions 自动生成 · <a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></span><span>同一提交不会重复评论</span></footer>
+</div>
+</body>
+</html>
