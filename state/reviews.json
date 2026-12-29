@@ -744,6 +744,17 @@
         "reviewed_at": "2026-12-27T08:31:45+08:00",
         "severity": "low"
       },
+      "179": {
+        "engines": [
+          "rules",
+          "llm"
+        ],
+        "findings_count": 9,
+        "head_sha": "42bc3cfcad8a74eeb8cc0cf35a1b394375298d1e",
+        "inline_posted": 1,
+        "reviewed_at": "2026-12-29T11:34:48+08:00",
+        "severity": "medium"
+      },
       "59": {
         "engines": [
           "rules",
