@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>npu-simulator PR 检视日报 · 2026-12-30</title>
+<style>:root{
+  color-scheme: dark;
+  --bg:#0a0f1c; --panel:#111c33; --panel-2:#0d1628; --text:#e6edf7; --muted:#93a4c3;
+  --border:rgba(120,150,200,.18); --border-strong:rgba(120,150,200,.34);
+  --accent:#5b8cff; --green:#34d399; --amber:#fbbf24; --red:#f87171; --gray:#94a3b8;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --bg:#f4f7fc; --panel:#ffffff; --panel-2:#f7fafd; --text:#0f1b33; --muted:#5b6b86;
+    --border:rgba(30,50,90,.12); --border-strong:rgba(30,50,90,.22);
+    --shadow:0 12px 34px rgba(30,50,90,.08);
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--text);line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 8% -10%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(34,211,238,.12), transparent 55%),
+    var(--bg);
+}
+.container{max-width:1140px;margin:0 auto;padding:32px 20px 72px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.hero{padding:8px 0 20px}
+.hero .eyebrow{color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{margin:6px 0 8px;font-size:30px;line-height:1.25;letter-spacing:-.01em}
+.hero .meta{color:var(--muted);font-size:14px}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hero .links a{font-size:13px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--panel)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:22px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat .k{color:var(--muted);font-size:12px;letter-spacing:.05em}
+.stat .v{font-size:28px;font-weight:750;margin-top:4px}
+.section{margin-top:28px}
+.section h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.section h2 .count{color:var(--muted);font-size:13px;font-weight:500}
+.notice{border:1px solid var(--border-strong);background:var(--panel);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.notice.warn{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.notice.blue{border-color:rgba(91,140,255,.4);background:rgba(91,140,255,.08)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--panel-2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(91,140,255,.05)}
+td .title{font-weight:600}
+td .sub{color:var(--muted);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid transparent;white-space:nowrap}
+.b-green{background:rgba(52,211,153,.14);color:var(--green);border-color:rgba(52,211,153,.32)}
+.b-red{background:rgba(248,113,113,.14);color:var(--red);border-color:rgba(248,113,113,.32)}
+.b-amber{background:rgba(251,191,36,.14);color:var(--amber);border-color:rgba(251,191,36,.32)}
+.b-blue{background:rgba(91,140,255,.16);color:var(--accent);border-color:rgba(91,140,255,.34)}
+.b-gray{background:rgba(148,163,184,.14);color:var(--gray);border-color:rgba(148,163,184,.3)}
+.pr{border:1px solid var(--border);border-radius:16px;background:var(--panel);margin:14px 0;overflow:hidden;box-shadow:var(--shadow)}
+.pr>summary{cursor:pointer;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}
+.pr>summary::-webkit-details-marker{display:none}
+.pr>summary .num{font-weight:750;color:var(--muted)}
+.pr>summary .ttl{font-weight:650}
+.pr>summary .spacer{flex:1}
+.pr-body{padding:4px 18px 20px;border-top:1px solid var(--border)}
+.pr-body .grid{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:13px;margin:12px 0}
+.finding{border-left:3px solid var(--border-strong);padding:10px 14px;margin:12px 0;background:var(--panel-2);border-radius:0 10px 10px 0}
+.finding.high{border-left-color:var(--red)}
+.finding.medium{border-left-color:var(--amber)}
+.finding.low{border-left-color:var(--accent)}
+.finding.info{border-left-color:var(--gray)}
+.f-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.f-head code{background:rgba(148,163,184,.14);padding:1px 7px;border-radius:6px;font-size:12.5px}
+.f-head .origin{color:var(--muted);font-size:12px}
+.f-msg{margin-top:6px;font-weight:550}
+.f-sug{margin-top:4px;color:var(--muted);font-size:13px}
+.snippet{background:rgba(0,0,0,.16);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:8px 0 0;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+details.block{margin:12px 0}
+details.block>summary{cursor:pointer;color:var(--accent);font-size:13px;padding:4px 0}
+pre.comment{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow:auto;max-height:440px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.err{border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--border-strong);border-radius:16px}
+.run-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:16px;background:var(--panel);padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.run-card .date{font-size:18px;font-weight:750;min-width:130px}
+.run-card .nums{color:var(--muted);font-size:13px}
+.run-card .spacer{flex:1}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:640px){
+  .hero h1{font-size:23px}
+  .stat .v{font-size:23px}
+}</style>
+</head>
+<body>
+<div class="container">
+<header class="hero"><div class="eyebrow">Automated Pull Request Review</div><h1>npu-simulator PR 检视日报 · 2026-12-30</h1><div class="meta">生成时间：2026-12-30 09:50:03 +0800 · 目标仓库：<a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></div><div class="links"><a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">GitCode PR 列表 ↗</a><a href="https://github.com/Komari-Koshigaya/gitcode-npusim-review" target="_blank" rel="noopener">GitHub 仓库 ↗</a><a href="./index.html">历史报告</a></div></header><div class="stats"><div class="stat"><div class="k">开启中的 PR</div><div class="v">18</div></div><div class="stat"><div class="k">本次检视</div><div class="v">5</div></div><div class="stat"><div class="k">已提交意见</div><div class="v">3</div></div><div class="stat"><div class="k">跳过（无新提交）</div><div class="v">11</div></div><div class="stat"><div class="k">草稿·跳过</div><div class="v">0</div></div><div class="stat"><div class="k">已达上限·跳过</div><div class="v">2</div></div><div class="stat"><div class="k">仅报告·未提交</div><div class="v">2</div></div><div class="stat"><div class="k">行内意见</div><div class="v">4</div></div><div class="stat"><div class="k">已解决意见</div><div class="v">0</div></div><div class="stat"><div class="k">失败</div><div class="v">0</div></div><div class="stat"><div class="k">发现总数</div><div class="v">4</div></div></div><section class="section"><h2>开启中的 PR 一览 <span class="count">共 18 个</span></h2><div class="table-wrap"><table><thead><tr><th>PR</th><th>标题 / 分支</th><th>作者</th><th>状态</th><th>风险</th><th>发现</th></tr></thead><tbody><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/184" target="_blank" rel="noopener">#184</a></td><td><span class="title">fix(prof): isolate queued back-to-back VF_SIMT launches in Ascend950WarpOccupancyAnalyzer (#180)</span><div class="sub">fix/prof-warp-occupancy-queued-vf-simt -&gt; master</div></td><td>gcw_jEmkCup3</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/183" target="_blank" rel="noopener">#183</a></td><td><span class="title">fix(detection): unify DB subcore IDs and isolate flag sync ops in data_race_detection (#179)</span><div class="sub">fix/detection-subcore-id-and-flag-sync -&gt; master</div></td><td>gcw_jEmkCup3</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>1</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/182" target="_blank" rel="noopener">#182</a></td><td><span class="title">fix(prof_demo): 忽略零时长核计算不均衡比</span><div class="sub">fix/prof-demo-imbalance-zero-span -&gt; master</div></td><td>zhangwenhan12</td><td><span class="badge b-gray">无实质发现·未提交</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/181" target="_blank" rel="noopener">#181</a></td><td><span class="title">fix(report/record): 安全清理符号链接和文件类型的输出路径</span><div class="sub">fix/report-cleanup-paths -&gt; master</div></td><td>zhangwenhan12</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>1</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/180" target="_blank" rel="noopener">#180</a></td><td><span class="title">fix(report): 按 UTF-8 字节长度截断报告目录名</span><div class="sub">fix/report-name-utf8-bytes -&gt; master</div></td><td>zhangwenhan12</td><td><span class="badge b-green">本次已检视</span></td><td><span class="badge b-amber">中</span></td><td>2</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/179" target="_blank" rel="noopener">#179</a></td><td><span class="title">ci: add falite_v12/SIMT PreSmoke cases and record DB table content checks</span><div class="sub">ci/prof-smoke-content-checks -&gt; master</div></td><td>churkinaleksandr</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/178" target="_blank" rel="noopener">#178</a></td><td><span class="title">fix: bound report directory names by UTF-8 byte length</span><div class="sub">fix/report-name-bytes -&gt; master</div></td><td>gcw_5iv7qIRF</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/177" target="_blank" rel="noopener">#177</a></td><td><span class="title">fix(prof): VectorFusionHint 按核与子核隔离扫描（#160）</span><div class="sub">fix/vector-fusion-hint-subcore -&gt; master</div></td><td>zhangwenhan12</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/176" target="_blank" rel="noopener">#176</a></td><td><span class="title">fix(prof/report): 修复分析器与报告导出的边界异常（#155 #156 #157 #159）</span><div class="sub">fix/prof-report-edge-cases -&gt; master</div></td><td>zhangwenhan12</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/175" target="_blank" rel="noopener">#175</a></td><td><span class="title">fix(prof_demo): guard non-positive frequency in DmaAnalyzer</span><div class="sub">fix/prof-demo-dma-zero-freq -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/174" target="_blank" rel="noopener">#174</a></td><td><span class="title">fix(prof): handle empty ArchDiagramMetrics and ICacheRefillEvents in SummaryReporter</span><div class="sub">fix/summary-reporter-empty-metrics -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/173" target="_blank" rel="noopener">#173</a></td><td><span class="title">fix(prof): guard empty addresses, odd rows and missing instrs in SIMT memory access analyzer</span><div class="sub">fix/simt-memory-access-edge-cases -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/169" target="_blank" rel="noopener">#169</a></td><td><span class="title">fix(report): remove redundant identical shutil.copy2 retry in helper DB staging</span><div class="sub">fix/report-remove-redundant-copy2-retry -&gt; master</div></td><td>qunzhongjia</td><td><span class="badge b-gray">无新提交·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/166" target="_blank" rel="noopener">#166</a></td><td><span class="title">fix(prof_demo): handle empty DB and zero-duration traces in BandwidthAnalyzer</span><div class="sub">fix/prof-demo-bandwidth-empty-db -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/165" target="_blank" rel="noopener">#165</a></td><td><span class="title">fix(prof): guard zero division in arch diagram analyzer</span><div class="sub">fix/arch-diagram-zero-div -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/162" target="_blank" rel="noopener">#162</a></td><td><span class="title">fix(prof): 修复 occupancy 导出空表 ValueError 及零时长除零崩溃</span><div class="sub">fix/occupancy-empty-and-div-zero -&gt; master</div></td><td>gcw_gnsIOVU6</td><td><span class="badge b-gray">已检视过·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/122" target="_blank" rel="noopener">#122</a></td><td><span class="title">fix(prof): 零时长与空数据下分析器不再除零崩溃</span><div class="sub">fix/prof-zero-guards -&gt; master</div></td><td>gcw_pyX6elFL</td><td><span class="badge b-gray">评论已达上限·跳过</span></td><td></td><td>0</td></tr><tr><td><a href="https://gitcode.com/cann/npu-simulator/merge_requests/118" target="_blank" rel="noopener">#118</a></td><td><span class="title">【CANN开发者共建计划】fix(prof): isolate intra-block sync counters per core</span><div class="sub">fix/intra-block-sync-counters-per-core -&gt; master</div></td><td>Oscar_hua</td><td><span class="badge b-gray">评论已达上限·跳过</span></td><td></td><td>0</td></tr></tbody></table></div></section><section class="section"><h2>已检视 PR 明细</h2><details class="pr"><summary><span class="num">#184</span><span class="ttl">fix(prof): isolate queued back-to-back VF_SIMT launches in Ascend950WarpOccupancyAnalyzer (#180)</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>48967ad71d</code></span><span>变更：+73 / −20</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=48967ad71dfaeb5dc51b394edfa80e65918391e0 --&gt;
+&gt; PR #184 · 提交 `48967ad7` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+73 / −20，2 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动将 Ascend950WarpOccupancyAnalyzer 的 VF_SIMT 切分改为按子核分组、按完成时刻定界并用 bisect 检索，逻辑与 RooflineAnalyzer 口径一致，未发现会导致崩溃、数据损坏或结果错误的实质问题。仅有一处需关注：`_group_by_subcore` 将所有非 `VF_SIMT` 指令（含非 `SIMT_*` 指令）都归入 `simt_instrs`，依赖 `process_single_block` 内部过滤，若该过滤不存在则可能引入非 SIMT 指令；此外 `simt_starts` 依赖 `iter_instrs` 的排序假设，建议确认。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/184" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#183</span><span class="ttl">fix(detection): unify DB subcore IDs and isolate flag sync ops in data_race_detection (#179)</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>75d48c82d1</code></span><span>变更：+65 / −14</span><span>引擎：规则 + AI</span><span>发现：1 条</span><span>行内意见：1 / 候选 1</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（1）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/core/report/detections/data_race_detection.py:317</code><span class="origin">AI · llm-review</span></div><div class="f-msg">将 `rec.op in _SET_OPS` 收窄为 `_FLAG_SET_OPS` 后，`SET_INTRA_BLOCK`/`SET_CROSS_CORE` 等非 flag 同步指令不再进入原分支，而是落入 `elif queue_pipe:` 分支。PR 描述称该分支“仅保留其 push_events”，但 diff 未展示该分支实现，无法确认 push 事件是否仍被正确记录；若该分支未保留 push 事件，这些指令的流水线归属信息会丢失，进而影响 `build_pipe_map` 与后续竞态判定。</div><div class="f-sug">建议：核对 `elif queue_pipe:` 分支确实为这些非 flag 同步指令追加了 `push_events`（含正确的 pipe 与 instr_id），并补充一条断言 `SET_INTRA_BLOCK` 仍产生 push 事件的单测，避免流水线归属信息静默丢失。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=75d48c82d19f8b3f58b06323d2102ee69431b550 --&gt;
+&gt; PR #183 · 提交 `75d48c82` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+65 / −14，2 个文件
+
+**发现统计**：严重 0 · 中等 1 · 较低 0 · 提示 0（共 1 条）
+
+**行内意见**：已在 1 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动将 DB 采集路径统一到 `_core_type_to_ids` 子核空间，并把核内 flag 同步指令从 `_SET_OPS`/`_WAIT_OPS` 收窄为 `_FLAG_SET_OPS`/`_FLAG_WAIT_OPS`，方向正确且测试覆盖到位。但存在一处需关注的行为回归风险：`_collect_issque_events_from_db` 中非 flag 同步指令（如 `SET_INTRA_BLOCK`/`SET_CROSS_CORE`）原本会走 `_SET_OPS` 分支并附带 `push_events`，收窄后落入 `elif queue_pipe:` 分支，若该分支未保留 push 事件，将导致这些指令的 push 事件丢失，进而影响 `build_pipe_map` 的流水线归属。建议确认 `elif queue_pipe:` 分支确实保留了 push 事件。
+
+### 中等（1）
+- `npusim/core/report/detections/data_race_detection.py:317` — 将 `rec.op in _SET_OPS` 收窄为 `_FLAG_SET_OPS` 后，`SET_INTRA_BLOCK`/`SET_CROSS_CORE` 等非 flag 同步指令不再进入原分支，而是落入 `elif queue_pipe:` 分支。PR 描述称该分支“仅保留其 push_events”，但 diff 未展示该分支实现，无法确认 push 事件是否仍被正确记录；若该分支未保留 push 事件，这些指令的流水线归属信息会丢失，进而影响 `build_pipe_map` 与后续竞态判定。  _[AI · llm-review]_
+  - 建议：核对 `elif queue_pipe:` 分支确实为这些非 flag 同步指令追加了 `push_events`（含正确的 pipe 与 instr_id），并补充一条断言 `SET_INTRA_BLOCK` 仍产生 push 事件的单测，避免流水线归属信息静默丢失。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/183" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#182</span><span class="ttl">fix(prof_demo): 忽略零时长核计算不均衡比</span><span class="spacer"></span><span class="badge b-gray">无实质发现·未提交</span><span class="badge b-blue">低</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>858399e27a</code></span><span>变更：+20 / −4</span><span>引擎：规则 + AI</span><span>发现：0 条</span></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=858399e27aa12e8ba08ebf10b2c6a28918b0adec --&gt;
+&gt; PR #182 · 提交 `858399e2` · 引擎：规则 + AI · 总体风险：**低**
+
+**变更规模**：+20 / −4，2 个文件
+
+**发现统计**：严重 0 · 中等 0 · 较低 0 · 提示 0（共 0 条）
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：改动本身逻辑正确：过滤零时长核后再计算 max/min，空集返回 None，与 prof 前端行为一致；新增回归测试覆盖了零时长核场景。未发现实质性的正确性、资源或兼容性缺陷。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/182" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#181</span><span class="ttl">fix(report/record): 安全清理符号链接和文件类型的输出路径</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>565b7f2981</code></span><span>变更：+191 / −73</span><span>引擎：规则 + AI</span><span>发现：1 条</span><span>行内意见：1 / 候选 1</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（1）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/core/record/artifacts.py:162</code><span class="origin">AI · llm-review</span></div><div class="f-msg">archive_assets 循环中仍以 `if src_path is None or not src_path.exists(): continue` 过滤源路径。`Path.exists()` 对悬空符号链接返回 False，因此当候选 root 下存在指向不存在目标的符号链接资产（如 `test.log -&gt; /nonexistent`）时，该链接会被直接跳过：has_target 为真时不会归档（链接残留），has_target 为假时也不会被 remove_path 清理，与本次「不跟随符号链接、清理残留链接」的修复目标不一致。同时 `_resolve_asset_paths` 的非 glob 分支也用 `(root / asset_name).exists()` 判断存在性，同样会漏掉悬空链接。</div><div class="f-sug">建议：将存在性判断改为 `src_path.exists() or src_path.is_symlink()`（非 glob 分支同理），使悬空符号链接也能进入 `_move_asset` 被归档或清理；并补充一个悬空符号链接资产的回归测试。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=565b7f298168644b7f47b0c3dbd93ad04d671885 --&gt;
+&gt; PR #181 · 提交 `565b7f29` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+191 / −73，6 个文件
+
+**发现统计**：严重 0 · 中等 1 · 较低 0 · 提示 0（共 1 条）
+
+**行内意见**：已在 1 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：整体改动方向正确：新增 remove_path 统一处理符号链接/文件/目录，避免 rmtree 跟随链接删除外部目标，并补充了回归测试。发现一处需关注的问题：artifacts 归档时对源路径的过滤仍使用 src_path.exists()，当源路径是悬空符号链接时会被跳过，导致既未归档也未清理，与本次「不跟随符号链接、清理残留链接」的目标不一致。其余改动未发现实质缺陷。
+
+### 中等（1）
+- `npusim/core/record/artifacts.py:162` — archive_assets 循环中仍以 `if src_path is None or not src_path.exists(): continue` 过滤源路径。`Path.exists()` 对悬空符号链接返回 False，因此当候选 root 下存在指向不存在目标的符号链接资产（如 `test.log -&gt; /nonexistent`）时，该链接会被直接跳过：has_target 为真时不会归档（链接残留），has_target 为假时也不会被 remove_path 清理，与本次「不跟随符号链接、清理残留链接」的修复目标不一致。同时 `_resolve_asset_paths` 的非 glob 分支也用 `(root / asset_name).exists()` 判断存在性，同样会漏掉悬空链接。  _[AI · llm-review]_
+  - 建议：将存在性判断改为 `src_path.exists() or src_path.is_symlink()`（非 glob 分支同理），使悬空符号链接也能进入 `_move_asset` 被归档或清理；并补充一个悬空符号链接资产的回归测试。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/181" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details><details class="pr"><summary><span class="num">#180</span><span class="ttl">fix(report): 按 UTF-8 字节长度截断报告目录名</span><span class="spacer"></span><span class="badge b-green">本次已检视</span><span class="badge b-amber">中</span></summary><div class="pr-body"><div class="grid"><span>提交：<code>1e5300cc9a</code></span><span>变更：+69 / −2</span><span>引擎：规则 + AI</span><span>发现：2 条</span><span>行内意见：2 / 候选 2</span></div><h3 style="font-size:15px;margin:18px 0 6px">中等（2）</h3><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/prof/src/backend/reporters.py:76</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`_safe_report_component` 截断到 240 字节，但报告目录名实际为 `{launch:04d}_{component}_reports`，前缀 `0000_`（5 字节）+ 后缀 `_reports`（8 字节）共 13 字节，合计 253 字节，已非常接近 `NAME_MAX`（255）。一旦 launch id 超过 4 位（如 `10000_`，6 字节）或后续再拼接其他前缀/后缀，目录名将超过 255 字节并再次触发 `OSError: [Errno 36] File name too long`，本次修复的边界并不稳固。</div><div class="f-sug">建议：将组件字节上限收紧到留有余量的值（如 230 字节），或按 `NAME_MAX - len(prefix) - len(suffix)` 动态计算截断长度；同时补充 launch id 位数较大（如 5 位以上）的边界测试，确保目录名始终不超过 255 字节。</div></div><div class="finding medium"><div class="f-head"><span class="badge b-amber">中等</span><code>npusim/core/report/npu_rep_export.py:76</code><span class="origin">AI · llm-review</span></div><div class="f-msg">`value.encode(&quot;utf-8&quot;)[:240].decode(&quot;utf-8&quot;, errors=&quot;ignore&quot;)` 在截断点落在多字节字符中间时会静默丢弃该字符，导致 `npu_rep_export` 与 `reporters` 两处实现虽相同，但与 `prof_demo/cli.py`（PR !178）的实现是否完全一致未在 diff 中体现；若两处截断策略存在细微差异（如是否先做 `re.sub`、是否保留 `or &quot;kernel&quot;` 兜底），导出路径按截断后目录名查找报告目录时可能匹配失败。</div><div class="f-sug">建议：确认 `prof_demo/cli.py`、`reporters.py`、`npu_rep_export.py` 三处的截断逻辑完全一致（建议抽取为公共工具函数复用），并补充一个跨模块一致性测试，验证同一长多字节内核名在三处生成的组件名逐字节相同。</div></div><details class="block"><summary>查看完整检视汇总（Markdown，供本地查看）</summary><pre class="comment">## 🤖 自动代码检视报告
+
+&lt;!-- npu-review sha=1e5300cc9a981b2c39dd010eb9927654c02e9355 --&gt;
+&gt; PR #180 · 提交 `1e5300cc` · 引擎：规则 + AI · 总体风险：**中**
+
+**变更规模**：+69 / −2，4 个文件
+
+**发现统计**：严重 0 · 中等 2 · 较低 0 · 提示 0（共 2 条）
+
+**行内意见**：已在 2 处代码行留下行内评论。
+
+规则检视共发现 0 个问题（严重 0、中等 0、较低 0、提示 0）。
+
+**AI 总结**：本次改动将两处 `_safe_report_component` 从按字符截断改为按 UTF-8 字节截断 240 字节，并补充了回归测试，方向正确。但存在一个实质缺陷：`re.sub(r&quot;[^\w.\-+=:@]+&quot;, &quot;_&quot;, value)` 在 Python 3 中 `\w` 默认匹配 Unicode 字母，因此汉字不会被替换，截断后仍可能保留 240 字节的多字节字符；而报告目录名实际为 `{launch:04d}_{component}_reports`，前缀 `0000_`（5 字节）与后缀 `_reports`（8 字节）合计 13 字节，240+13=253 字节虽未超过 255，但若 launch id 位数增长（如 5 位以上）或后续再拼接其他前缀/后缀，就会重新触发 `ENAMETOOLONG`。此外，`errors=&quot;ignore&quot;` 在截断点落在多字节字符中间时会静默丢弃该字符，虽不会产生乱码，但需确认与 `prof_demo` 的实现保持一致。建议将组件上限收紧到 240 字节以内（如 230 字节）或按 `NAME_MAX - 前缀 - 后缀` 动态计算，并补充 launch id 位数较大的边界测试。
+
+### 中等（2）
+- `npusim/prof/src/backend/reporters.py:76` — `_safe_report_component` 截断到 240 字节，但报告目录名实际为 `{launch:04d}_{component}_reports`，前缀 `0000_`（5 字节）+ 后缀 `_reports`（8 字节）共 13 字节，合计 253 字节，已非常接近 `NAME_MAX`（255）。一旦 launch id 超过 4 位（如 `10000_`，6 字节）或后续再拼接其他前缀/后缀，目录名将超过 255 字节并再次触发 `OSError: [Errno 36] File name too long`，本次修复的边界并不稳固。  _[AI · llm-review]_
+  - 建议：将组件字节上限收紧到留有余量的值（如 230 字节），或按 `NAME_MAX - len(prefix) - len(suffix)` 动态计算截断长度；同时补充 launch id 位数较大（如 5 位以上）的边界测试，确保目录名始终不超过 255 字节。
+- `npusim/core/report/npu_rep_export.py:76` — `value.encode(&quot;utf-8&quot;)[:240].decode(&quot;utf-8&quot;, errors=&quot;ignore&quot;)` 在截断点落在多字节字符中间时会静默丢弃该字符，导致 `npu_rep_export` 与 `reporters` 两处实现虽相同，但与 `prof_demo/cli.py`（PR !178）的实现是否完全一致未在 diff 中体现；若两处截断策略存在细微差异（如是否先做 `re.sub`、是否保留 `or &quot;kernel&quot;` 兜底），导出路径按截断后目录名查找报告目录时可能匹配失败。  _[AI · llm-review]_
+  - 建议：确认 `prof_demo/cli.py`、`reporters.py`、`npu_rep_export.py` 三处的截断逻辑完全一致（建议抽取为公共工具函数复用），并补充一个跨模块一致性测试，验证同一长多字节内核名在三处生成的组件名逐字节相同。
+
+---
+&lt;sub&gt;本评论由自动检视机器人生成，仅供参考，不构成人工审批结论；同一提交（head SHA）不会重复评论。&lt;/sub&gt;
+</pre></details></div><div class="pr-body" style="border-top:none;padding-top:0"><a href="https://gitcode.com/cann/npu-simulator/merge_requests/180" target="_blank" rel="noopener">在 GitCode 打开 PR ↗</a></div></details></section><footer><span>由 GitHub Actions 自动生成 · <a href="https://gitcode.com/cann/npu-simulator/pulls" target="_blank" rel="noopener">cann/npu-simulator</a></span><span>同一提交不会重复评论</span></footer>
+</div>
+</body>
+</html>
